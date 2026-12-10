@@ -54,11 +54,13 @@ p {
   width: calc(100% - clamp(40px, 7vw, 120px));
 }
 .mast {
-  height: 67px;
+  margin-bottom: 18px;
   border-bottom: 1px solid #d5dacd;
   background: #faf9f2;
 }
 .mast-inner,
+.mast-identity,
+.mast-actions,
 .brand,
 .board-head,
 .section-title,
@@ -81,10 +83,21 @@ p {
   align-items: center;
 }
 .mast-inner {
-  height: 100%;
+  min-height: 67px;
+  gap: 18px;
+  padding-block: 9px;
+}
+.mast-identity {
+  min-width: 0;
   gap: 18px;
 }
+.mast-actions {
+  flex: none;
+  gap: 16px;
+  margin-left: auto;
+}
 .brand {
+  flex: none;
   gap: 10px;
   font:
     700 29px/1 "Baskervville",
@@ -122,53 +135,32 @@ p {
   top: 16.5px;
   background: #dcb769;
 }
-.mast-sep {
-  height: 19px;
-  width: 1px;
-  background: var(--line);
+.mast-page {
+  min-width: 0;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
 }
-.mast-sub,
-.rules-button {
-  font-size: 13px;
-  font-weight: 550;
-  letter-spacing: 0.04em;
+.mast-page h1 {
+  font: 700 22px/1.2 var(--serif);
 }
-.mast-sub {
+.mast-page p {
+  margin-top: 4px;
   color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
 }
 .rules-button {
-  margin-left: auto;
   gap: 8px;
+  min-height: 44px;
   border: 0;
   background: transparent;
-  padding: 9px 0 9px 12px;
+  padding: 0 0 0 4px;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
 }
 .rules-button:hover {
   color: #528062;
-}
-.heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 33px 0 24px;
-  gap: 18px;
-}
-.heading h1 {
-  font-family: var(--serif);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  font-size: clamp(34px, 3.8vw, 52px);
-  line-height: 1.13;
-  color: #213e30;
-}
-.title-dot {
-  color: #b69b54;
-  margin-left: 4px;
-}
-.heading p {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--muted);
 }
 .engine {
   font:
@@ -565,8 +557,7 @@ button:disabled {
   font-size: 13px;
 }
 .explanation p,
-.empty-advice p,
-.rules p {
+.empty-advice p {
   font-size: 13px;
   line-height: 1.8;
   color: #52634e;
@@ -659,17 +650,8 @@ button:disabled {
 .log-description {
   margin-left: 3px;
 }
-.rules,
-.error {
-  background: #eef1e6;
-  padding: 14px 20px;
-  gap: 14px;
-}
-.rules strong {
-  font-size: 14px;
-}
-.setup-dialog {
-  width: min(clamp(760px, 110dvh, 960px), calc(100% - 16px));
+.setup-dialog,
+.rules-dialog {
   max-width: none;
   max-height: calc(100dvh - 16px);
   overflow: hidden;
@@ -680,18 +662,32 @@ button:disabled {
   background: #fcfbf5;
   box-shadow: 0 16px 70px #112c2540;
 }
+.setup-dialog {
+  width: min(clamp(760px, 110dvh, 960px), calc(100% - 16px));
+}
 .setup-dialog[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.setup-dialog::backdrop {
+.rules-dialog {
+  width: min(41rem, calc(100% - 16px));
+  max-height: min(48rem, calc(100dvh - 16px));
+}
+.rules-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.setup-dialog::backdrop,
+.rules-dialog::backdrop {
   background: #132d25a3;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .setup-dialog[open] {
+  .setup-dialog[open],
+  .rules-dialog[open] {
     animation: setup-enter 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
   }
-  .setup-dialog[open]::backdrop {
+  .setup-dialog[open]::backdrop,
+  .rules-dialog[open]::backdrop {
     animation: setup-dim 240ms ease-out;
   }
 }
@@ -709,10 +705,11 @@ button:disabled {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-body:has(.setup-dialog[open]) {
+body:has(.setup-dialog[open], .rules-dialog[open]) {
   overflow: hidden;
 }
 .setup-head,
+.rules-head,
 .setup-count,
 .setup-actions,
 .setup-presets {
@@ -721,27 +718,82 @@ body:has(.setup-dialog[open]) {
   gap: 8px;
 }
 .setup-head,
+.rules-head,
 .setup-count {
   justify-content: space-between;
 }
-.setup-head {
+.setup-head,
+.rules-head {
   padding: 15px 20px;
   border-bottom: 1px solid var(--line);
 }
-.setup-head .icon-button {
+.setup-head .icon-button,
+.rules-head .icon-button {
   display: grid;
   place-items: center;
   border-radius: 6px;
   width: 36px;
   height: 36px;
 }
-.setup-head .icon-button:hover {
+.setup-head .icon-button:hover,
+.rules-head .icon-button:hover {
   background: #eef0e6;
 }
-.setup-content {
+.setup-content,
+.rules-content {
   padding: 18px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.rules-head h2 {
+  outline: none;
+}
+.rules-content {
+  color: #425645;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.rules-content:focus-visible {
+  outline: 2px solid #b18f3d;
+  outline-offset: -3px;
+}
+.rules-content section + section,
+.rules-sources {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.rules-content h3 {
+  margin-bottom: 5px;
+  color: var(--ink);
+  font: 700 18px/1.4 var(--serif);
+}
+.rules-content p + p,
+.rules-content li + li {
+  margin-top: 6px;
+}
+.rules-content ul {
+  margin: 0;
+  padding-left: 1.25em;
+}
+.rules-content .rules-example {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 2px solid #b69b54;
+  background: #f1efe3;
+}
+.rules-example strong {
+  display: block;
+}
+.rules-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+}
+.rules-sources a {
+  color: var(--green);
+  text-underline-offset: 3px;
 }
 .setup-presets {
   flex-wrap: wrap;
@@ -857,26 +909,22 @@ body:has(.setup-dialog[open]) {
   text-decoration: underline;
   font-size: 12px;
 }
-.rules,
 .error {
   display: flex;
   align-items: start;
   justify-content: space-between;
+  gap: 14px;
   margin-bottom: 16px;
-}
-.icon-button {
-  border: 0;
-  background: transparent;
-  padding: 4px;
-}
-.error {
+  padding: 14px 20px;
   border: 1px solid #d1ad81;
   background: #faedda;
   border-radius: 10px;
   color: #835429;
 }
-.rules p {
-  margin-top: 3px;
+.icon-button {
+  border: 0;
+  background: transparent;
+  padding: 4px;
 }
 .footer-dot {
   width: 5px;
@@ -909,9 +957,6 @@ footer {
   }
   .aim-row {
     margin: 25px 0;
-  }
-  .heading {
-    margin-top: 40px;
   }
 }
 @media (max-width: 980px) {
@@ -951,22 +996,36 @@ footer {
   .legend {
     gap: 13px;
   }
-  .heading {
-    margin: 25px 0 19px;
-  }
 }
 @media (max-width: 740px) {
   .wrap {
     width: calc(100% - 26px);
   }
   .mast {
-    height: 56px;
+    margin-bottom: 12px;
   }
   .mast-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .mast-identity {
     gap: 10px;
   }
-  .mast-sub {
+  .mast-page {
+    padding-left: 10px;
+  }
+  .mast-page h1 {
+    font-size: 18px;
+  }
+  .mast-page p {
+    margin-top: 2px;
     font-size: 11px;
+  }
+  .mast-actions {
+    justify-content: space-between;
+    gap: 8px;
+    margin-left: 0;
   }
   .brand {
     font-size: 24px;
@@ -975,24 +1034,9 @@ footer {
   .brand-icon {
     transform: scale(0.88);
   }
-  .rules-button {
-    font-size: 11px;
-  }
   .workspace {
     grid-template-columns: 1fr;
     gap: 13px;
-  }
-  .heading {
-    align-items: flex-start;
-    margin: 22px 0 16px;
-  }
-  .heading h1 {
-    font-size: 34px;
-  }
-  .heading p {
-    font-size: 12px;
-    line-height: 1.6;
-    margin-top: 6px;
   }
   .engine {
     font-size: 10px;
@@ -1046,8 +1090,17 @@ footer {
   }
   .setup-content,
   .setup-head,
-  .setup-actions {
+  .setup-actions,
+  .rules-content,
+  .rules-head {
     padding-inline: 12px;
+  }
+  .rules-head {
+    padding-block: 8px;
+  }
+  .rules-head .icon-button {
+    width: 44px;
+    height: 44px;
   }
   .setup-presets button {
     font-size: 12px;
@@ -1067,14 +1120,6 @@ footer {
   }
 }
 @media (max-width: 395px) {
-  .mast-sub,
-  .mast-sep {
-    display: none;
-  }
-  .heading {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
   .controls {
     flex-wrap: wrap;
   }
@@ -1144,6 +1189,7 @@ footer {
   justify-content: center;
   gap: 7px;
   padding: 9px 14px;
+  white-space: nowrap;
 }
 .table-canvas.aimable {
   cursor: crosshair;
@@ -1326,11 +1372,8 @@ footer {
   opacity: 0.64;
 }
 @media (max-width: 740px) {
-  .heading {
-    flex-wrap: wrap;
-  }
-  .mode-switch.strategy-switch {
-    margin-left: auto;
+  .mode-switch button {
+    min-height: 44px;
   }
   .angle-adjust button,
   .ref-actions select {
@@ -1342,13 +1385,7 @@ footer {
   }
 }
 @media (max-width: 500px) {
-  .mode-switch.strategy-switch {
-    margin-left: 0;
-  }
   .mode-switch button {
-    padding: 7px 12px;
-  }
-  .heading {
-    gap: 10px;
+    padding-inline: 12px;
   }
 }

@@ -9,6 +9,52 @@ from practice_browser import exercise_continuation
 from setup_browser import drag_ball, exercise_break, load_preset, open_editor
 
 
+def exercise_rules(page, screenshots):
+    mast = page.get_by_role("banner")
+    trigger = mast.get_by_role("button", name="九球规则")
+    mode = mast.get_by_role("group", name="训练模式")
+    coach = mode.get_by_role("button", name="教练演示")
+    player = mode.get_by_role("button", name="自己击球")
+    status = page.locator(".stage-head").inner_text()
+    coach_text = page.locator(".mast-page p").inner_text()
+
+    player.click()
+    expect(player).to_have_attribute("aria-pressed", "true")
+    expect(mast).to_contain_text("拖动瞄准线调整方向")
+    coach.click()
+    expect(coach).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".mast-page p")).to_have_text(coach_text)
+
+    for width, height in [(1360, 920), (390, 844), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        expect(mast.get_by_role("heading", name="九球训练台")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        trigger.click()
+        dialog = page.get_by_role("dialog", name="九球规则")
+        expect(dialog).to_be_visible()
+        expect(dialog.get_by_role("heading", name="九球规则", exact=True)).to_be_focused()
+        expect(dialog.get_by_text("每赢一局记 1 分。")).to_be_visible()
+        expect(dialog.get_by_text("7 比 6", exact=False)).to_be_visible()
+        expect(dialog.get_by_role("link", name="WPA 九球比赛规则")).to_be_attached()
+        close = dialog.get_by_role("button", name="关闭九球规则")
+        if screenshots:
+            page.screenshot(path=screenshots / f"rules-{width}.png", animations="disabled")
+        if width <= 390:
+            content = dialog.get_by_role("region", name="规则正文")
+            content.focus()
+            page.keyboard.press("End")
+            page.wait_for_function("document.querySelector('.rules-content').scrollTop > 0")
+            expect(close).to_be_in_viewport()
+        if width == 390:
+            close.click()
+        else:
+            page.keyboard.press("Escape")
+        expect(dialog).to_have_count(0)
+        expect(trigger).to_be_focused()
+        expect(coach).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".stage-head")).to_have_text(status, use_inner_text=True)
+
+
 def run(url: str, chromium: str | None, screenshots: Path | None):
     with sync_playwright() as driver:
         browser = driver.chromium.launch(headless=True, executable_path=chromium)
@@ -18,6 +64,7 @@ def run(url: str, chromium: str | None, screenshots: Path | None):
         page.goto(url)
         page.wait_for_load_state("networkidle", timeout=120000)
         table = page.request.get(url + "/api/table").json()
+        expect(page.get_by_role("button", name="教练演示")).to_be_disabled()
         exercise_break(page, table, screenshots)
         load_preset(page, "8 号接 9 号")
         lesson = table["presets"]["lesson"]["balls"]
@@ -77,9 +124,7 @@ def run(url: str, chromium: str | None, screenshots: Path | None):
         page.get_by_role("button", name="8 号接 9 号").click()
         page.get_by_role("button", name="应用球形").click()
         expect(advice).to_have_text(old_advice)
-        page.get_by_role("button", name="九球规则").click()
-        expect(page.locator(".rules")).to_be_visible()
-        page.get_by_role("button", name="收起规则").click()
+        exercise_rules(page, screenshots)
         page.set_viewport_size({"width": 390, "height": 844})
         expect(play).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

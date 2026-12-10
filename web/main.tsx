@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BallMark } from "./BallMark";
+import { RulesDialog } from "./RulesDialog";
 import { SetupDialog } from "./SetupDialog";
 import { Icon } from "./Icons";
 import { TableView } from "./TableView";
@@ -302,6 +303,7 @@ function App() {
     [handoff, setHandoff] = useState(false),
     [playback, setPlayback] = useState<Playback | null>(null);
   const inFlight = useRef(false);
+  const rulesButton = useRef<HTMLButtonElement>(null);
   const shot = selectedShot(analysis, kind);
   const stroke =
     draft ?? analysis?.breakStroke ?? recommendedStroke(balls, shot);
@@ -584,84 +586,73 @@ function App() {
     <>
       <header className="mast">
         <div className="wrap mast-inner">
-          <div className="brand">
-            <span className="brand-icon">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>
-              Cue<span className="brand-light">Master</span>
-            </span>
-          </div>
-          <span className="mast-sep" />
-          <span className="mast-sub">九球战术实验室</span>
-          <button
-            className="rules-button"
-            onClick={() => setRules(!rules)}
-            aria-expanded={rules}
-          >
-            <Icon name="book" size={16} />
-            九球规则
-          </button>
-        </div>
-      </header>
-      <main className="wrap">
-        <section className="heading">
-          <div>
-            <h1>
-              九球训练台<span className="title-dot">.</span>
-            </h1>
-            <p>
-              {manual
-                ? "拖动瞄准线调整方向，选好击点与力度后出杆。"
-                : "比较进攻与防守，观察母球停点给下一杆留下的机会。"}
-            </p>
-          </div>
-          <div
-            className="mode-switch strategy-switch"
-            role="group"
-            aria-label="训练模式"
-          >
-            <button
-              disabled={busy || opening || !!freeBoard}
-              title={opening ? "开球后可切换教练演示" : undefined}
-              className={!manual ? "selected" : ""}
-              aria-pressed={!manual}
-              onClick={() => changeMode(false)}
-            >
-              <Icon name="book" size={16} />
-              教练演示
-            </button>
-            <button
-              disabled={busy || !!freeBoard}
-              className={manual ? "selected" : ""}
-              aria-pressed={manual}
-              onClick={() => changeMode(true)}
-            >
-              <Icon name="aim" size={16} />
-              自己击球
-            </button>
-          </div>
-        </section>
-        {rules && (
-          <section className="rules panel">
-            <div>
-              <strong>九球规则 · 默认仿真球桌</strong>
+          <div className="mast-identity">
+            <div className="brand">
+              <span className="brand-icon" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>
+                Cue<span className="brand-light">Master</span>
+              </span>
+            </div>
+            <div className="mast-page">
+              <h1>九球训练台</h1>
               <p>
-                先碰台面最低号球。合法进 9
-                即胜，可用组合球提前获胜。母球落袋、先碰错球，或碰球后无球落袋也无球碰库，均为犯规。练习中合法未进可接着打，犯规后可摆自由球继续。
+                {manual
+                  ? "拖动瞄准线调整方向，选好击点与力度后出杆。"
+                  : "比较进攻与防守，观察母球停点给下一杆留下的机会。"}
               </p>
             </div>
-            <button
-              className="icon-button"
-              aria-label="收起规则"
-              onClick={() => setRules(false)}
+          </div>
+          <div className="mast-actions">
+            <div
+              className="mode-switch strategy-switch"
+              role="group"
+              aria-label="训练模式"
             >
-              <Icon name="close" />
+              <button
+                disabled={busy || opening || !!freeBoard}
+                title={opening ? "开球后可切换教练演示" : undefined}
+                className={!manual ? "selected" : ""}
+                aria-pressed={!manual}
+                onClick={() => changeMode(false)}
+              >
+                <Icon name="book" size={16} />
+                教练演示
+              </button>
+              <button
+                disabled={busy || !!freeBoard}
+                className={manual ? "selected" : ""}
+                aria-pressed={manual}
+                onClick={() => changeMode(true)}
+              >
+                <Icon name="aim" size={16} />
+                自己击球
+              </button>
+            </div>
+            <button
+              ref={rulesButton}
+              className="rules-button"
+              onClick={() => setRules(true)}
+              aria-haspopup="dialog"
+            >
+              <Icon name="book" size={16} />
+              九球规则
             </button>
-          </section>
-        )}
+          </div>
+        </div>
+      </header>
+      {rules && (
+        <RulesDialog
+          onClose={() => {
+            setRules(false);
+            rulesButton.current?.focus();
+          }}
+        />
+      )}
+      <main className="wrap">
         {error && (
           <div className="error" role="alert">
             {error}
