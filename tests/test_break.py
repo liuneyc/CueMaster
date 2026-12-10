@@ -57,7 +57,15 @@ class BreakTests(unittest.TestCase):
             self.assertGreater(dist((ball["x"], ball["y"]), (end["x"], end["y"])), 0.03)
         after = plan(Board(balls=result["end"], practiceBreak=True))
         self.assertNotIn("breakStroke", after)
-        self.assertEqual(after["candidates"], 5)
+        attack = after["choices"]["greedy"]
+        replay = self.hit(
+            result["end"],
+            angle=attack["angle"],
+            speed=attack["speed"],
+            tipY=attack["spin"],
+        )
+        self.assertIn(replay["outcome"], ("continue", "clear", "early"))
+        self.assertEqual(replay["pockets"][attack["target"]], attack["pocket"])
 
     def test_horizontal_break_parameters_are_accepted_by_shoot(self):
         aligned = [

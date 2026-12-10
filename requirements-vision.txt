@@ -1,0 +1,2 @@
+-r requirements.txt
+-e ./vision[ml,eval,dev]

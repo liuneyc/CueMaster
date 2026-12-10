@@ -144,10 +144,10 @@ function overlay(
           [5, 7],
         );
     }
-    if (target)
+    if (n.targetPath)
       path(
         c,
-        [pos(target.x, target.y), pos(...t.pockets[n.pocket])],
+        n.targetPath.map(([x, y]) => pos(x, y)),
         "#ebcf7bab",
         1.7,
         [5, 7],
@@ -159,8 +159,8 @@ function overlay(
     const pts: Point[] = samples
       .filter((v) => !v[3])
       .map((v) => pos(v[1], v[2]));
-    if (s.pocket !== null && id === s.target && s.potted.includes(id))
-      pts.push(pos(...t.pockets[s.pocket]));
+    const entry = s.pocketEntries?.[id];
+    if (entry) pts.push(pos(...entry));
     path(
       c,
       pts,

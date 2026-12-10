@@ -2,7 +2,10 @@ from math import atan2, degrees, dist, hypot, sqrt
 from pathlib import Path
 from threading import Lock
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,6 +26,7 @@ from .physics import (
     simulate,
 )
 from .planner import OFFSETS, analyze
+from .vision_api import VisionBodyLimitMiddleware, router as vision_router
 
 PRESET = ((0, 0.731, 0.810), (8, 0.962, 0.326), (9, 0.923, 0.749))
 # The small clearance avoids simultaneous contacts in the initial diamond.
@@ -43,7 +47,18 @@ BREAK_RACK: Layout = tuple(
     )
 )
 app = FastAPI(title="CueMaster")
+app.add_middleware(VisionBodyLimitMiddleware)
+app.include_router(vision_router)
 analysis_lock = Lock()
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path == "/api/vision/recognize":
+        return JSONResponse(
+            {"detail": "照片或四角参数格式不正确"}, status_code=400
+        )
+    return await request_validation_exception_handler(request, exc)
 
 
 class Ball(BaseModel):

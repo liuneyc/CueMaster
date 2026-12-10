@@ -40,6 +40,7 @@ export type Next = {
   target: number;
   pocket: string;
   ghost: Point;
+  targetPath?: Point[];
   cut: number;
   hits: number;
 };
@@ -47,6 +48,7 @@ export type Frame = [number, number, number, number];
 export type Playback = {
   first: number | null;
   pockets: Record<string, string>;
+  pocketEntries?: Record<string, Point>;
   tracks: Record<string, Frame[]>;
   end: Ball[];
   duration: number;

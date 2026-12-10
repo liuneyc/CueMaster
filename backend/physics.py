@@ -14,6 +14,8 @@ MAX_STROKE_SPEED = pt.ani.constants.max_stroke_speed
 DEFAULT_TABLE = pt.Table.default()
 LENGTH, WIDTH = float(DEFAULT_TABLE.l), float(DEFAULT_TABLE.w)
 RADIUS = pt.Ball.create("cue").params.R
+MAX_SIMULATION_EVENTS = 256
+FROZEN_CLEARANCE = 1e-6
 Point = tuple[float, float]
 Layout = tuple[tuple[int, float, float], ...]
 
@@ -64,6 +66,54 @@ def cushion_geometry():
 
 
 CUSHIONS = cushion_geometry()
+
+
+@dataclass(frozen=True)
+class StraightCushion:
+    axis: int
+    span: tuple[float, float]
+    edge: float
+    inward: int
+    pockets: tuple[str, str]
+
+    def near(self, point: Point, clearance: float) -> bool:
+        gap = self.inward * (point[1 - self.axis] - self.edge) - RADIUS
+        return self.span[0] <= point[self.axis] <= self.span[1] and (
+            -1e-9 <= gap <= clearance
+        )
+
+
+def straight_cushions():
+    for i, rail in enumerate(CUSHIONS):
+        a, b = rail["start"]["nose"], rail["end"]["nose"]
+        axis = int(a[0] == b[0])
+        yield StraightCushion(
+            axis,
+            (min(a[axis], b[axis]), max(a[axis], b[axis])),
+            a[1 - axis],
+            1 if a[1 - axis] == 0 else -1,
+            (rail["startPocket"], CUSHIONS[(i + 1) % len(CUSHIONS)]["startPocket"]),
+        )
+
+
+STRAIGHT_CUSHIONS = tuple(straight_cushions())
+
+
+def release_frozen_balls(layout: Layout) -> Layout:
+    positions = {n: (x, y) for n, x, y in layout}
+    for n, point in positions.items():
+        for rail in STRAIGHT_CUSHIONS:
+            if not rail.near(point, 1e-9):
+                continue
+            # A small starting clearance lets Pooltool resolve the first rail
+            # contact as a positive-time event, even on a frozen ball.
+            shift = rail.inward * FROZEN_CLEARANCE
+            x, y = point
+            moved = (x, y + shift) if rail.axis == 0 else (x + shift, y)
+            if all(dist(moved, p) >= 2 * RADIUS for k, p in positions.items() if k != n):
+                positions[n] = moved
+            break
+    return tuple((n, *point) for n, point in positions.items())
 
 
 class Outcome(StrEnum):
@@ -156,6 +206,16 @@ class Result:
     cue_rails_before: int
 
     @cached_property
+    def pocket_entries(self):
+        entries = {}
+        for event in self.shot.events:
+            if event.event_type == pt.EventType.BALL_POCKET:
+                ball = event.ids[0]
+                point = position(event.get_ball(ball).state)
+                entries[number(ball)] = (round(point[0], 6), round(point[1], 6))
+        return entries
+
+    @cached_property
     def frames(self):
         pt.continuize(self.shot, dt=1 / 30, inplace=True)
         tracks = {}
@@ -174,6 +234,7 @@ class Result:
         return dict(
             first=self.first,
             pockets=self.pocketed,
+            pocketEntries=self.pocket_entries,
             potted=sorted(self.pocketed),
             tracks=self.frames,
             end=serialize_layout(self.layout),
@@ -187,20 +248,24 @@ def simulate(
     layout: Layout, angle: float, speed: float, spin: float, *, tip_right: float = 0.0
 ) -> Result:
     balls = [
-        pt.Ball.create("cue" if n == 0 else str(n), xy=(y, x)) for n, x, y in layout
+        pt.Ball.create("cue" if n == 0 else str(n), xy=(y, x))
+        for n, x, y in release_frozen_balls(layout)
     ]
     # Pocket membership is mutable in Pooltool. Each rollout needs clean pockets.
     shot = pt.System(table=DEFAULT_TABLE.copy(), balls=balls, cue=pt.Cue.default())
     # Screen angles increase clockwise; Pooltool's positive horizontal offset is left.
     shot.cue.set_state(V0=speed, phi=(90 - angle % 360) % 360, a=-tip_right, b=spin)
+    incomplete = "这一杆未能完成仿真，请微调角度或力度后再出杆。"
     try:
-        pt.simulate(shot, inplace=True)
+        pt.simulate(shot, inplace=True, max_events=MAX_SIMULATION_EVENTS)
     except ValueError as exc:
         # Pooltool 0.5's quartic solver can receive a lower-degree polynomial
         # on collinear paths. Never publish a partial simulation as a shot.
         if "cannot assign slice of shape" not in str(exc):
             raise
-        raise SimulationError("这一杆未能完成仿真，请微调角度或力度后再出杆。") from exc
+        raise SimulationError(incomplete) from exc
+    if shot.events[-1].event_type != pt.EventType.NONE:
+        raise SimulationError(incomplete)
     first, rail_after, pocketed = None, False, {}
     cue_rails_before = 0
     for event in shot.events:

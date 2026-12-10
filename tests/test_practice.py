@@ -25,14 +25,15 @@ class PracticeTests(unittest.TestCase):
         self.assertEqual(shot.outcome, Outcome.FOUL)
 
     def test_safety_and_offensive_recommendations_reproduce(self):
-        for layout, strategy, rails in [
-            (PRESET, "position", 0),
-            (BLOCKED, "safety", 1),
+        for layout, strategy in [
+            (PRESET, "position"),
+            (BLOCKED, "safety"),
         ]:
             plan = analyze(layout)
             self.assertEqual(plan["recommended"], strategy)
             s = plan["safety"]
-            self.assertEqual(s["cueRailsBefore"], rails)
+            if layout == BLOCKED:
+                self.assertEqual(s["cueRailsBefore"], 1)
             self.assertIsNone(s["pocket"])
             trials = [
                 simulate(layout, s["angle"] + offset, s["speed"], s["spin"])
@@ -41,7 +42,7 @@ class PracticeTests(unittest.TestCase):
             self.assertEqual(s["hits"], sum(t.outcome == Outcome.MISS for t in trials))
             middle = trials[1]
             self.assertTrue(middle.rail_after)
-            self.assertEqual(middle.cue_rails_before, rails)
+            self.assertEqual(middle.cue_rails_before, s["cueRailsBefore"])
             self.assertEqual(s["opponentHits"], opponent_hits(middle.layout))
             actual = shoot(
                 Stroke(

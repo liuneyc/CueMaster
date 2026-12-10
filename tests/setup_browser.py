@@ -1,5 +1,7 @@
 """Exercise the rack editor and the transition from a break to regular practice."""
 
+import base64
+
 from playwright.sync_api import expect
 
 
@@ -51,6 +53,89 @@ def drag_ball(page, dialog, table, ball, end, touch=False):
         page.mouse.up()
 
 
+def mark_photo(page, dialog):
+    data_url = page.evaluate("""() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 200;
+      return canvas.toDataURL('image/png');
+    }""")
+    dialog.get_by_role("button", name="图像识别").click()
+    dialog.get_by_label("选择台球照片").set_input_files(
+        {
+            "name": "table.png",
+            "mimeType": "image/png",
+            "buffer": base64.b64decode(data_url.split(",", 1)[1]),
+        }
+    )
+    photo = dialog.get_by_alt_text("等待标定的台球桌照片")
+    expect(photo).to_be_visible()
+    box = photo.bounding_box()
+    recognize = dialog.get_by_role("button", name="识别并导入")
+    expect(recognize).to_be_disabled()
+    for x, y in [(0.10, 0.10), (0.90, 0.10), (0.90, 0.90), (0.10, 0.90)]:
+        photo.click(position={"x": box["width"] * x, "y": box["height"] * y})
+    expect(recognize).to_be_enabled()
+    return recognize
+
+
+def exercise_vision_import(page, table, screenshots):
+    route_url = "**/api/vision/recognize"
+    dialog = open_editor(page)
+    recognize = mark_photo(page, dialog)
+    if screenshots:
+        page.screenshot(path=screenshots / "setup-vision.png")
+    page.route(
+        route_url,
+        lambda route: route.fulfill(
+            status=503, json={"detail": "尚未配置识别模型，请设置 CUEMASTER_VISION_CLASSIFIER"}
+        ),
+    )
+    with page.expect_response(route_url) as unavailable:
+        recognize.click()
+    assert unavailable.value.status == 503
+    corners = unavailable.value.request.post_data_json["corners"]
+    expected_corners = [(40, 20), (360, 20), (360, 180), (40, 180)]
+    for point, (x, y) in zip(corners, expected_corners, strict=True):
+        assert abs(point["x"] - x) <= 2 and abs(point["y"] - y) <= 2, corners
+    expect(dialog.get_by_role("alert")).to_contain_text("尚未配置识别模型")
+    expect(dialog.locator(".setup-count")).to_contain_text("9 / 9")
+    page.unroute(route_url)
+
+    lesson = table["presets"]["lesson"]["balls"]
+    recognized = [ball for ball in lesson if ball["id"] != 9]
+    payload = {"balls": recognized, "detections": [], "warnings": [], "elapsedMs": 18.4}
+    page.route(route_url, lambda route: route.fulfill(json=payload))
+    try:
+        for apply in [False, True]:
+            dialog.get_by_role("button", name="8 号接 9 号", exact=True).click()
+            if apply:
+                recognize = mark_photo(page, dialog)
+            recognize.click()
+            expect(dialog.get_by_role("region", name="实物球形识别")).to_have_count(0)
+            expect(dialog.locator(".setup-count")).to_contain_text("2 / 9")
+            expect(dialog.get_by_role("status")).to_contain_text("未识别到9 号球")
+            expect(dialog.get_by_role("status")).to_contain_text("已保留原位置")
+            expect(page.locator("footer")).to_contain_text("9 颗目标球")
+            if apply:
+                with page.expect_response("**/api/analyze", timeout=90000) as analysis:
+                    dialog.get_by_role("button", name="应用球形").click()
+                assert analysis.value.ok
+                assert analysis.value.request.post_data_json == {
+                    "balls": lesson,
+                    "practiceBreak": False,
+                }
+                assert analysis.value.json()["choices"]["greedy"]
+            else:
+                dialog.get_by_role("button", name="取消", exact=True).click()
+                expect(dialog).to_have_count(0)
+                dialog = open_editor(page)
+                expect(dialog.locator(".setup-count")).to_contain_text("9 / 9")
+    finally:
+        page.unroute(route_url)
+    load_preset(page, "九球开球阵")
+
+
 def exercise_break(page, table, screenshots):
     rack = table["presets"]["break"]["balls"]
     button = lambda name: page.get_by_role("button", name=name, exact=True)
@@ -61,17 +146,16 @@ def exercise_break(page, table, screenshots):
     expect(page.locator("footer")).to_contain_text("9 颗目标球")
     expect(page.get_by_label("出杆速度")).to_have_value("3")
     expect(page.locator(".tip-name")).to_have_text("中杆")
-    requests = []
-    page.on("request", lambda req: requests.append(req))
     if screenshots:
         screenshots.mkdir(exist_ok=True, parents=True)
         page.screenshot(path=screenshots / "break.png", full_page=True)
 
+    exercise_vision_import(page, table, screenshots)
+    expect(fire).to_be_enabled()
+    requests = []
+    page.on("request", lambda req: requests.append(req))
     dialog = open_editor(page)
     expect(dialog.get_by_role("button", name="9 号球")).to_be_disabled()
-    image = dialog.get_by_role("button", name="图像识别")
-    expect(image).to_be_disabled()
-    image.click(force=True)
     if screenshots:
         page.screenshot(path=screenshots / "setup-desktop.png")
     button("8 号接 9 号").click()
@@ -142,7 +226,19 @@ def exercise_break(page, table, screenshots):
         "balls": result["end"],
         "practiceBreak": False,
     }
-    assert scatter.value.json()["candidates"] == 5
+    attack = scatter.value.json()["choices"]["greedy"]
+    replay = page.request.post(
+        page.url.rstrip("/") + "/api/shoot",
+        data={
+            "balls": result["end"],
+            "angle": attack["angle"],
+            "speed": attack["speed"],
+            "tipX": 0,
+            "tipY": attack["spin"],
+        },
+    ).json()
+    assert replay["outcome"] in ("continue", "early", "clear")
+    assert replay["pockets"][str(attack["target"])] == attack["pocket"]
     expect(page.locator(".log-row")).to_contain_text("开球未进，继续练习")
     expect(fire).to_be_enabled()
     expect(button("采用教练参数")).to_be_enabled()

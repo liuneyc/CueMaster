@@ -3,10 +3,60 @@
 import argparse
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError, expect, sync_playwright
 from player_browser import exercise_player
 from practice_browser import exercise_continuation
-from setup_browser import drag_ball, exercise_break, load_preset, open_editor
+from setup_browser import drag_ball, exercise_break, load_preset, open_editor, screen
+
+
+def expect_preview_endpoints(page, table, strategy_button, shot):
+    canvas = page.locator(".stage .table-canvas")
+    canvas.evaluate("""canvas => {
+      const context = canvas.getContext("2d");
+      const {beginPath, lineTo, stroke} = context;
+      const endpoints = [];
+      let last;
+      context.beginPath = function () {
+        last = undefined;
+        return beginPath.call(this);
+      };
+      context.lineTo = function (x, y) {
+        last = [x, y];
+        return lineTo.call(this, x, y);
+      };
+      context.stroke = function (...args) {
+        if (last && !args.length) endpoints.push([this.lineWidth, ...last]);
+        return stroke.apply(this, args);
+      };
+      canvas.previewEndpoints = endpoints;
+      canvas.restorePreviewContext = () => {
+        delete context.beginPath;
+        delete context.lineTo;
+        delete context.stroke;
+      };
+    }""")
+    strategy_button.click()
+    logical_canvas = dict(x=0, y=0, width=1040, height=600)
+    endpoints = [
+        (2.4, *screen(table, logical_canvas, *shot["pocketEntries"][str(shot["target"])])),
+        (1.7, *screen(table, logical_canvas, *shot["next"]["targetPath"][-1])),
+    ]
+    try:
+        page.wait_for_function(
+            """expected => {
+              const {previewEndpoints} = document.querySelector(".stage .table-canvas");
+              return expected.every(([width, x, y]) =>
+                previewEndpoints.some(([w, px, py]) =>
+                  Math.abs(w - width) < 0.001 && Math.hypot(x - px, y - py) < 0.01));
+            }""",
+            arg=endpoints,
+            timeout=5000,
+        )
+    except TimeoutError as error:
+        drawn = canvas.evaluate("canvas => canvas.previewEndpoints")
+        raise AssertionError(f"Expected preview endpoints {endpoints}, got {drawn}") from error
+    finally:
+        canvas.evaluate("canvas => canvas.restorePreviewContext()")
 
 
 def exercise_rules(page, screenshots):
@@ -79,7 +129,11 @@ def run(url: str, chromium: str | None, screenshots: Path | None):
             screenshots.mkdir(exist_ok=True, parents=True)
             page.screenshot(path=screenshots / "desktop.png", full_page=True)
         for name, strategy in [("当前进球优先", "greedy"), ("兼顾下一杆", "position")]:
-            page.get_by_role("button", name=name, exact=True).click()
+            button = page.get_by_role("button", name=name, exact=True)
+            if strategy == "greedy":
+                expect_preview_endpoints(page, table, button, preset_analysis["choices"][strategy])
+            else:
+                button.click()
             expect(advice).to_contain_text(
                 f"{preset_analysis['choices'][strategy]['next']['cut']}°"
             )

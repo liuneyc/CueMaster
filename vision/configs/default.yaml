@@ -1,0 +1,20 @@
+seed: 2400015811
+class_names:
+  - cue
+  - "1"
+  - "2"
+  - "3"
+  - "4"
+  - "5"
+  - "6"
+  - "7"
+  - "8"
+  - "9"
+  - unknown
+rectified_size:
+  width: 1280
+  height: 640
+thresholds:
+  detection_confidence: 0.25
+  classification_confidence: 0.60
+crop_expansion: 0.15

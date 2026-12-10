@@ -1,14 +1,103 @@
 import unittest
 from math import dist
+from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from backend.app import PRESET, Board, plan, table
-from backend.physics import DEFAULT_TABLE, Outcome, judge, serialize_layout, simulate
-from backend.planner import analyze
+from backend.app import PRESET, Board, Stroke, plan, shoot, table
+from backend.physics import (
+    DEFAULT_TABLE,
+    POCKETS,
+    POCKET_RADII,
+    RADIUS,
+    WIDTH,
+    Outcome,
+    judge,
+    position,
+    pt,
+    release_frozen_balls,
+    serialize_layout,
+    simulate,
+)
+from backend.planner import analyze, next_shot, path_open, trial
+
+# Ball centres read from the screenshot, mapped to the playing surface in metres.
+SCREENSHOT_LAYOUT = (
+    (0, 0.237571, 0.398405),
+    (3, 0.595821, 0.674474),
+    (4, 1.789628, 0.719944),
+    (5, 1.923837, 0.922395),
+    (6, 1.918425, 0.071454),
+    (7, 1.411896, 0.572708),
+    (8, 0.812287, 0.957039),
+    (9, 1.840497, 0.761084),
+)
+
+
+def coach_stroke(layout, shot):
+    return Stroke(
+        balls=serialize_layout(layout),
+        angle=shot["angle"],
+        speed=shot["speed"],
+        tipX=0,
+        tipY=shot["spin"],
+    )
 
 
 class NineBallTests(unittest.TestCase):
+    def test_pocket_window_finds_three_past_eight(self):
+        layout = SCREENSHOT_LAYOUT
+        three, eight = layout[1][1:], layout[-2][1:]
+        self.assertFalse(path_open(three, POCKETS["rc"], [eight]))
+
+        analysis = plan(Board(balls=serialize_layout(layout)))
+        shot = analysis["choices"][analysis["recommended"]]
+        actual = shoot(coach_stroke(layout, shot))
+        self.assertEqual(
+            (actual["first"], actual["pockets"], actual["outcome"]),
+            (3, {3: "rc"}, Outcome.CONTINUE),
+        )
+        replay = simulate(layout, shot["angle"], shot["speed"], shot["spin"])
+        for event in replay.shot.events:
+            if event.event_type == pt.EventType.BALL_BALL:
+                self.assertNotEqual(set(event.ids), {"3", "8"})
+        entry_event = next(
+            event for event in replay.shot.events
+            if event.event_type == pt.EventType.BALL_POCKET
+        )
+        entry = actual["pocketEntries"][3]
+        self.assertEqual(entry, shot["pocketEntries"][3])
+        for coordinate, simulated in zip(entry, position(entry_event.get_ball("3").state)):
+            self.assertAlmostEqual(coordinate, simulated, places=6)
+        self.assertAlmostEqual(dist(entry, POCKETS["rc"]), POCKET_RADII["rc"], delta=1e-6)
+
+    def test_frozen_and_near_rail_pots_are_replayable(self):
+        for gap in (0.0, 0.001):
+            with self.subTest(gap=gap):
+                layout = ((0, 0.68, 0.86), (3, 0.38, WIDTH - RADIUS - gap), (9, 0.90, 0.40))
+                shot = plan(Board(balls=serialize_layout(layout)))["choices"]["greedy"]
+                actual = shoot(coach_stroke(layout, shot))
+                self.assertEqual(
+                    (actual["first"], actual["pockets"], actual["outcome"]),
+                    (3, {3: "rb"}, Outcome.CONTINUE),
+                )
+                self.assertEqual(actual["tracks"], shot["tracks"])
+                self.assertEqual(actual["pocketEntries"], shot["pocketEntries"])
+
+    def test_rail_clearance_preserves_a_touching_neighbour(self):
+        y = WIDTH - RADIUS
+        layout = ((0, 0.68, 0.86), (3, 0.38, y), (9, 0.38, y - 2 * RADIUS))
+        self.assertEqual(release_frozen_balls(layout), layout)
+
+    def test_event_limit_discards_incomplete_shots(self):
+        layout = SCREENSHOT_LAYOUT
+        shot = {"angle": 37.1446, "speed": 1.55, "spin": -0.55}
+        with patch("backend.physics.MAX_SIMULATION_EVENTS", 1):
+            self.assertIsNone(trial(layout, shot["angle"], shot["speed"], shot["spin"]))
+            with self.assertRaises(HTTPException) as error:
+                shoot(coach_stroke(layout, shot))
+        self.assertEqual(error.exception.status_code, 422)
+
     def test_table_outline_matches_simulated_contacts(self):
         info = table()
         segments = DEFAULT_TABLE.cushion_segments
@@ -95,6 +184,15 @@ class NineBallTests(unittest.TestCase):
                 self.assertAlmostEqual(final[2], b["y"], places=5)
             self.assertEqual(s["tracks"][8][-1][3], 1)
             end = tuple((b["id"], b["x"], b["y"]) for b in s["end"])
+            following = next_shot(end)
+            next_line = s["next"]
+            predicted_entry = following.result.pocket_entries[next_line["target"]]
+            self.assertEqual(next_line["targetPath"][-1], predicted_entry)
+            self.assertAlmostEqual(
+                dist(predicted_entry, POCKETS[next_line["pocket"]]),
+                POCKET_RADII[next_line["pocket"]],
+                delta=1e-6,
+            )
             self.assertEqual(analyze(end)["choices"][k]["outcome"], Outcome.CLEAR)
 
     def test_blocked_layout_has_no_invented_shot(self):
