@@ -1,0 +1,4 @@
+# Ignore large generated datasets, checkpoints, and run artifacts by default.
+*
+!.gitignore
+!.gitkeep
