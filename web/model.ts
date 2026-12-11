@@ -27,6 +27,8 @@ export type Table = {
   offsets: number[];
   engine: string;
   aiCoachEnabled?: boolean;
+  aiCoachRevision?: string | null;
+  llmSettingsAvailable?: boolean;
 };
 export const strategyLabels = {
   auto: "自动攻守",

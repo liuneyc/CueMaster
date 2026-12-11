@@ -12,11 +12,13 @@ type Comparison = {
   tipY: number;
   hits: number;
   reason: string;
+  cueRailLabel?: string | null;
   next: { first: number; hits: number } | null;
 };
 type Reply = {
   reply: string;
   source: "ai" | "rule";
+  notice?: string;
   comparison: Comparison | null;
 };
 type Selection = {
@@ -34,6 +36,7 @@ type Thread = {
   explanation?: Reply;
   exchanges: Exchange[];
   pending?: "selection" | "reply";
+  pendingQuestion?: string;
   error?: string;
   expired?: boolean;
   retry?: Prompt;
@@ -74,7 +77,7 @@ export function useCoach(
     if (restart && previous) {
       setThreads((all) => ({
         ...all,
-        [key + ":archive:" + Date.now()]: { ...previous, pending: undefined },
+        [key + ":archive:" + Date.now()]: { ...previous, pending: undefined, pendingQuestion: undefined },
       }));
       update(key, { selection: undefined, explanation: undefined, exchanges: [] });
     }
@@ -82,6 +85,7 @@ export function useCoach(
     const exchanges = restart ? [] : previous?.exchanges ?? [];
     update(key, {
       pending: selection ? "reply" : "selection",
+      pendingQuestion: prompt.message || undefined,
       error: undefined,
       expired: false,
       retry: undefined,
@@ -98,13 +102,13 @@ export function useCoach(
       const revising = last?.prompt === prompt && last.answer.source === "rule";
       const history = revising ? exchanges.slice(0, -1) : exchanges;
       const payload = [
-        ...(!restart && previous?.explanation
+        ...(!restart && previous?.explanation?.reply
           ? [{ role: "assistant", content: previous.explanation.reply }]
           : []),
-        ...history.flatMap(({ prompt, answer }) => [
+        ...history.flatMap(({ prompt, answer }) => answer.reply ? [
           { role: "user", content: prompt.message },
           { role: "assistant", content: answer.reply },
-        ]),
+        ] : []),
       ].slice(-12);
       const answer = await post<Reply>("chat", {
         contextId: selection.contextId, ...prompt, history: payload,
@@ -112,7 +116,7 @@ export function useCoach(
       if (signal.aborted) return;
       if (prompt.message) update(key, { exchanges: [...history, { prompt, answer }] });
       else update(key, { explanation: answer });
-      if (answer.source === "rule") update(key, { retry: prompt });
+      if (answer.notice) update(key, { retry: prompt });
     } catch (error) {
       if (!signal.aborted) update(key, {
         error: error instanceof Error ? error.message : "教练响应失败，请重试。",
@@ -122,7 +126,7 @@ export function useCoach(
     } finally {
       if (active.current?.controller === controller) {
         active.current = null;
-        update(key, { pending: undefined });
+        update(key, { pending: undefined, pendingQuestion: undefined });
       }
     }
   }
@@ -134,7 +138,7 @@ export function useCoach(
       if (key && active.current?.key === key) {
         active.current.controller.abort();
         active.current = null;
-        update(key, { pending: undefined });
+        update(key, { pending: undefined, pendingQuestion: undefined });
       }
     };
   }, [key]);
@@ -149,8 +153,7 @@ export function useCoach(
     },
     ask(message: string) { void send({ message }); },
     trySpin(spin: number) {
-      const alternative = spin > 0 ? -0.55 : 0.5;
-      void send({ message: "保持角度和力度，换" + spinName(alternative) + "试试。", change: { tipY: alternative } });
+      void send({ message: "保持角度和力度，用" + spinName(spin) + "试试。", change: { tipY: spin } });
     },
     retry() {
       if (thread?.expired) {
@@ -164,6 +167,27 @@ export function useCoach(
 }
 
 export type Coach = ReturnType<typeof useCoach>;
+
+const strokeSpins = [0.5, 0, -0.55];
+
+function SpinChoices({ onSpin, disabled }: {
+  onSpin: (spin: number) => void;
+  disabled: boolean;
+}) {
+  return (
+    <details className="coach-spins">
+      <summary className="text-button">换杆法试试</summary>
+      <div role="group" aria-label="对比杆法">
+        {strokeSpins.map((spin) => (
+          <button key={spin} type="button" className="secondary" disabled={disabled} onClick={(event) => {
+            event.currentTarget.closest("details")?.removeAttribute("open");
+            onSpin(spin);
+          }}>{spinName(spin)}</button>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export function CoachActions({
   coach, shot, onOpen, showCompare = true,
@@ -180,10 +204,10 @@ export function CoachActions({
         coach.prepare();
       }}>追问这杆</button>
       {showCompare && shot && (
-        <button type="button" className="text-button" disabled={!!coach.thread?.pending} onClick={() => {
+        <SpinChoices disabled={!!coach.thread?.pending || !!coach.thread?.expired} onSpin={(spin) => {
           onOpen();
-          coach.trySpin(shot.spin);
-        }}>换杆法试试</button>
+          coach.trySpin(spin);
+        }} />
       )}
     </div>
   );
@@ -192,14 +216,17 @@ export function CoachActions({
 function CoachReplies({ thread, onPreview }: { thread: Thread; onPreview?: (replay: Playback) => void }) {
   return (
     <>
-      {thread.explanation && <p className="coach-reply">{thread.explanation.reply}</p>}
+      {thread.explanation?.reply && <p className="coach-reply">{thread.explanation.reply}</p>}
+      {thread.explanation?.notice && <p className="coach-status">{thread.explanation.notice}</p>}
       {thread.exchanges.map(({ prompt, answer }, index) => (
         <div className="coach-turn" key={index}>
           <p className="coach-question">{prompt.message}</p>
-          <p className="coach-reply">{answer.reply}</p>
+          {answer.reply && <p className="coach-reply">{answer.reply}</p>}
+          {answer.notice && <p className="coach-status">{answer.notice}</p>}
           {answer.comparison && (
             <div className="coach-comparison">
-              <span>{spinName(answer.comparison.tipY)} · {answer.comparison.speed.toFixed(2)} m/s · {answer.comparison.reason}</span>
+              <span>{[answer.comparison.cueRailLabel, spinName(answer.comparison.tipY), answer.comparison.reason]
+                .filter(Boolean).join(" · ")}</span>
               {onPreview && (
                 <button type="button" className="text-button" onClick={() => onPreview(answer.comparison!.replay)}>
                   <Icon name="play" size={13} /> 回放对比
@@ -214,7 +241,7 @@ function CoachReplies({ thread, onPreview }: { thread: Thread; onPreview?: (repl
 }
 
 export function CoachConversation({
-  coach, label, contextKey, available, onClose, onPreview, docked = false, shot, trialCount = 3,
+  coach, label, contextKey, available, onClose, onPreview, docked = false, shot,
 }: {
   coach: Coach;
   label: string;
@@ -224,7 +251,6 @@ export function CoachConversation({
   onPreview: (replay: Playback) => void;
   docked?: boolean;
   shot?: Shot;
-  trialCount?: number;
 }) {
   const { thread, archive } = coach;
   const [question, setQuestion] = useState("");
@@ -253,13 +279,13 @@ export function CoachConversation({
                 <Icon name="arrow" size={15} />
                 <strong>{shot.pocket !== null ? pocketName[shot.pocket] : shot.cueRailsBefore ? "一库解球" : "直接防守"}</strong>
               </div>
-              <dl className="coach-shot-stats">
-                <div><dt>击点杆法</dt><dd>{spinName(shot.spin)}</dd></div>
-                <div><dt>出杆速度</dt><dd>{shot.speed.toFixed(2)} <small>m/s</small></dd></div>
-                <div><dt>{shot.pocket ? "本杆试打" : "合法交杆"}</dt><dd>{shot.hits} / {trialCount}</dd></div>
-                {shot.next && <div><dt>下一杆试打</dt><dd>{shot.next.hits} / {trialCount}</dd></div>}
-              </dl>
-              {thread?.selection?.fallback && <p className="coach-status">采用现有策略 · {thread.selection.fallback}</p>}
+              <p className="coach-shot-cue">
+                {shot.pocket === null
+                  ? "练习看看怎样让对手下一杆更难打"
+                  : shot.next ? <>用{spinName(shot.spin)}，留意母球能不能顺势接打 {shot.next.first} 号</>
+                    : <>用{spinName(shot.spin)}，出杆后留意母球停在哪里</>}
+              </p>
+              {thread?.selection?.fallback && <p className="coach-status">本杆为规则推荐</p>}
             </div>
           )}
         </header>
@@ -271,15 +297,19 @@ export function CoachConversation({
         </header>
       )}
       <div className="coach-messages" ref={messages} aria-live="polite">
-        {docked && thread?.explanation && <h3 className="coach-reason-title">为什么选这杆</h3>}
+        {docked && thread?.explanation?.reply && <h3 className="coach-reason-title">这一杆怎么打</h3>}
         {thread && <CoachReplies thread={thread} onPreview={available ? onPreview : undefined} />}
-        {docked && shot && available && (
-          <button type="button" className="text-button coach-dock-compare" disabled={disabled} onClick={() => coach.trySpin(shot.spin)}>
-            换杆法试试
+        {thread?.pendingQuestion && (
+          <div className="coach-turn"><p className="coach-question">{thread.pendingQuestion}</p></div>
+        )}
+        {available && shot?.pocket === null && !thread?.pending && !thread?.exchanges.length && (
+          <button type="button" className="text-button coach-dock-compare" onClick={() => coach.ask("这局有进攻的办法吗？")}>
+            有进攻的办法吗？
           </button>
         )}
+        {shot && available && <SpinChoices disabled={disabled} onSpin={coach.trySpin} />}
         {thread?.pending && <p className="coach-status" role="status">
-          {thread.pending === "selection" ? "正在选杆和试打…" : "正在整理试打结果…"}
+          {thread.pending === "selection" ? "教练正在看球形…" : "教练正在想这杆…"}
         </p>}
         {thread?.selection?.contextId === null && <p className="coach-status">当前球形暂无可讲解的打法。</p>}
         {thread?.error && <p className="coach-status">{thread.error}</p>}
@@ -312,7 +342,7 @@ export function CoachConversation({
           setQuestion("");
         }
       }}>
-        <input aria-label="向 AI 教练提问" placeholder="追问这杆…"
+        <input aria-label="向 AI 教练提问" placeholder="例如：母球想留在哪儿？"
           maxLength={500} value={question} disabled={disabled} onChange={(event) => setQuestion(event.target.value)} />
         <button type="submit" className="secondary" disabled={disabled || !question.trim()}>发送</button>
       </form>

@@ -15,6 +15,7 @@ from .physics import (
     Point,
     Outcome,
     Result,
+    RailSide,
     SimulationError,
     simulate,
 )
@@ -449,21 +450,52 @@ def attack_analysis(layout: Layout):
     return attacks
 
 
-def safety_angles(cue, low):
+def safety_angles(cue, low, rail: RailSide | None = None):
     # Reflect the target across each cushion at the radius of the rolling ball.
     x, y = low
-    images = [
-        low,
-        (2 * RADIUS - x, y),
-        (2 * (LENGTH - RADIUS) - x, y),
-        (x, 2 * RADIUS - y),
-        (x, 2 * (WIDTH - RADIUS) - y),
-    ]
-    for index, (tx, ty) in enumerate(images):
+    images = {
+        None: low,
+        "left": (2 * RADIUS - x, y),
+        "right": (2 * (LENGTH - RADIUS) - x, y),
+        "top": (x, 2 * RADIUS - y),
+        "bottom": (x, 2 * (WIDTH - RADIUS) - y),
+    }
+    fractions = (0, -0.5, 0.5, -0.9, 0.9)
+    if rail is not None:
+        images = {rail: images[rail]}
+        fractions += (-1.3, 1.3, -1.7, 1.7)
+    for side, (tx, ty) in images.items():
         bearing = degrees(atan2(ty - cue[1], tx - cue[0]))
         aperture = degrees(asin(min(1, 2 * RADIUS / max(dist(cue, (tx, ty)), 1e-8))))
-        for fraction in (0, -0.5, 0.5, -0.9, 0.9):
-            yield (bearing + fraction * aperture) % 360, int(index != 0)
+        for fraction in fractions:
+            yield (bearing + fraction * aperture) % 360, int(side is not None)
+
+
+def legal_rail_escape(result: Result | None, first: int, side: RailSide) -> bool:
+    return bool(result and result.first == first and result.cue_rail == side and result.outcome != Outcome.FOUL)
+
+
+def one_rail_escape(layout: Layout, side: RailSide, spin: float = 0.0, speed: float | None = None):
+    positions = {n: (x, y) for n, x, y in layout}
+    first = min(n for n in positions if n)
+    best = best_key = None
+    speeds = (0.65, *SPEEDS) if speed is None else (speed,)
+    for angle, rails in safety_angles(positions[0], positions[first], side):
+        if not open_approach(positions, first, angle, rails):
+            continue
+        for velocity in speeds:
+            result = trial(layout, angle, velocity, spin)
+            if not legal_rail_escape(result, first, side):
+                continue
+            hits = 1 + sum(
+                legal_rail_escape(trial(layout, angle + offset, velocity, spin), first, side)
+                for offset in OFFSETS if offset
+            )
+            key = (hits, result.outcome in WINS, result.outcome == Outcome.CONTINUE, -velocity)
+            if best_key is None or key > best_key:
+                best_key = key
+                best = (angle, velocity, result, hits)
+    return best
 
 
 def opponent_hits(layout, stop_at=len(OFFSETS)):

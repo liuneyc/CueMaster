@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BallMark } from "./BallMark";
 import { RulesDialog } from "./RulesDialog";
+import { ModelSettingsDialog } from "./ModelSettings";
+import type { ModelStatus } from "./ModelSettings";
 import { SetupDialog } from "./SetupDialog";
 import { Icon } from "./Icons";
 import { TableView } from "./TableView";
@@ -337,6 +339,12 @@ function App() {
     [handoff, setHandoff] = useState(false),
     [playback, setPlayback] = useState<Playback | null>(null);
   const [coachOpen, setCoachOpen] = useState(false);
+  const [modelSettingsOpen, setModelSettingsOpen] = useState(false);
+  const [modelStatus, setModelStatus] = useState<ModelStatus>({
+    aiCoachEnabled: false,
+    aiCoachRevision: null,
+  });
+  const settingsButton = useRef<HTMLButtonElement>(null);
   const desktop = useDesktopWorkspace();
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("strategy");
   const [preview, setPreview] = useState<{ key: string; replay: Playback; time: number } | null>(null);
@@ -349,10 +357,10 @@ function App() {
     pending = useRef<AbortController | null>(null),
     raf = useRef(0),
     finishAnimation = useRef<(() => void) | null>(null);
-  const aiEnabled = !!table?.aiCoachEnabled && !analysis?.breakStroke;
+  const aiEnabled = modelStatus.aiCoachEnabled && !analysis?.breakStroke;
   const ruleShot = selectedShot(analysis, kind === "ai" ? "auto" : kind);
   const coachKey = aiEnabled && analysis && !busy && !placing && !ended && (ruleShot || kind === "ai")
-    ? revision.current + ":" + kind
+    ? revision.current + ":" + kind + ":" + (modelStatus.aiCoachRevision ?? "")
     : null;
   const coachLabel = "第 " + (history.length + 1) + " 杆 · " + labels[kind];
   const coach = useCoach(coachKey, balls, kind, coachLabel);
@@ -365,6 +373,12 @@ function App() {
   useEffect(() => {
     if (desktop && workspaceTab === "coach" && coachAvailable) coach.prepare();
   }, [desktop, workspaceTab, coachKey, coachAvailable]);
+
+  function updateModelStatus(status: ModelStatus) {
+    const { aiCoachEnabled, aiCoachRevision } = status;
+    setModelStatus({ aiCoachEnabled, aiCoachRevision });
+    if (!aiCoachEnabled) setKind((current) => current === "ai" ? "auto" : current);
+  }
 
   function openCoach() {
     if (desktop) {
@@ -454,6 +468,10 @@ function App() {
       const t = await request<Table>("/api/table");
       if (v !== revision.current) return;
       setTable(t);
+      updateModelStatus({
+        aiCoachEnabled: !!t.aiCoachEnabled,
+        aiCoachRevision: t.aiCoachRevision ?? null,
+      });
       beginSetup(
         { source: t.defaultPreset, balls: t.presets[t.defaultPreset].balls },
         t.defaultPreset === "break",
@@ -734,6 +752,19 @@ function App() {
               <Icon name="book" size={16} />
               九球规则
             </button>
+            {table?.llmSettingsAvailable && (
+              <button
+                ref={settingsButton}
+                className="rules-button model-settings-button"
+                disabled={busy}
+                onClick={() => setModelSettingsOpen(true)}
+                aria-haspopup="dialog"
+                aria-label="设置"
+              >
+                <Icon name="adjust" size={16} />
+                设置
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -742,6 +773,15 @@ function App() {
           onClose={() => {
             setRules(false);
             rulesButton.current?.focus();
+          }}
+        />
+      )}
+      {modelSettingsOpen && (
+        <ModelSettingsDialog
+          onChange={updateModelStatus}
+          onClose={() => {
+            setModelSettingsOpen(false);
+            settingsButton.current?.focus({ preventScroll: true });
           }}
         />
       )}
@@ -970,7 +1010,7 @@ function App() {
                 <CoachActions coach={coach} shot={shot} onOpen={openCoach} />
               </div>
             )}
-            {!desktop && table?.aiCoachEnabled && !coachKey && coach.archive.length > 0 && !coachOpen && (
+            {!desktop && modelStatus.aiCoachEnabled && !coachKey && coach.archive.length > 0 && !coachOpen && (
               <div className="coach-history-entry">
                 <button className="text-button" onClick={openCoach}>查看教练对话</button>
               </div>
@@ -1041,10 +1081,10 @@ function App() {
               role={desktop ? "tabpanel" : undefined}
               aria-labelledby={desktop ? "workspace-tab-coach" : undefined}
               id="workspace-pane-coach"
-              hidden={desktop ? workspaceTab !== "coach" : !coachOpen || !table?.aiCoachEnabled}
+              hidden={desktop ? workspaceTab !== "coach" : !coachOpen || !modelStatus.aiCoachEnabled}
             >
               {(desktop ? workspaceTab === "coach" : coachOpen) && (
-                table?.aiCoachEnabled ? (
+                table && modelStatus.aiCoachEnabled ? (
                   <CoachConversation
                     coach={coach}
                     label={coachLabel}
@@ -1054,13 +1094,17 @@ function App() {
                     onPreview={previewShot}
                     docked={desktop}
                     shot={shot}
-                    trialCount={table.offsets.length}
                   />
                 ) : (
                   <div className="workspace-empty">
                     <span className="icon-tile"><Icon name="lamp" /></span>
                     <h2>AI 教练尚未配置</h2>
                     <p>连接模型服务后，可查看选杆理由并就当前打法追问。</p>
+                    {table?.llmSettingsAvailable && (
+                      <button className="secondary" onClick={() => setModelSettingsOpen(true)}>
+                        打开模型设置
+                      </button>
+                    )}
                   </div>
                 )
               )}

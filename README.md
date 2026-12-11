@@ -86,7 +86,9 @@ Windows 在 PowerShell 中直接启动同一个服务。
 
 ## AI 教练试用
 
-在启动 CueMaster 的环境中设置 `CUEMASTER_LLM_BASE_URL`、`CUEMASTER_LLM_MODEL`，以及服务需要的 `CUEMASTER_LLM_API_KEY`。地址使用兼容 Chat Completions 的 API 基地址（例如本地服务的 `http://127.0.0.1:8002/v1`）。CueMaster 会追加 `/chat/completions`。配置只在后端读取，修改后重启服务。模型未配置时可继续使用现有训练功能。
+在演示机上用 `localhost` 或 `127.0.0.1` 直连 CueMaster，从顶部打开「设置」。填写兼容 Chat Completions 的 API 基地址（例如 `http://127.0.0.1:8002/v1`）或完整接口地址、模型名和所需密钥。点「测试连接」可以验证当前表单，点「保存」让 AI 教练立即使用这套配置。课堂局域网设备共用演示机的模型，已打开的页面刷新后显示最新状态。
+
+网页配置持久化到演示机的 `.cache/llm/settings.json`，密钥由后端读取。也可以在启动环境中设置 `CUEMASTER_LLM_BASE_URL`、`CUEMASTER_LLM_MODEL` 和 `CUEMASTER_LLM_API_KEY`。网页配置优先，「清除网页配置」会恢复环境变量配置。模型未配置时可继续使用现有训练功能。
 
 进入「摆球设置 → 8 号接 9 号」，切到「AI 选杆」。看完「为什么选这杆」后，可以追问走位、点击「换杆法试试」，或输入「把力度改成 1.55 米每秒试试」。试打结果可在球桌回放，正式练习仍由「击这一杆」推进。配置的服务会收到当前球形、候选、试打摘要和提交的近期对话。对话上下文在服务进程中最多保留 30 分钟，同一页面可回看已经显示的历史回复。
 
@@ -219,6 +221,7 @@ React、TypeScript 和 Canvas 负责编辑、瞄准与回放。FastAPI 接收球
 | `POST /api/shoot` | `balls`、`angle`、`speed`、`tipX`、`tipY`，可选 `practiceBreak` | 首碰、落袋、逐帧轨迹、最终球位及判定原因。犯规时另有 `ballInHand` 续打球形 |
 | `POST /api/coach/shot` | `balls`、可选 `strategy` | 复核后的打法、来源和对话上下文 ID |
 | `POST /api/coach/chat` | `contextId`、可选 `message`、`history` 或单参数 `change` | 讲解或追问回复，以及可选的对比试打和回放 |
+| `/api/settings/llm`、`POST /api/settings/llm/test` | 演示机本机读取、保存、清除配置，或测试表单中的 `baseUrl`、`model` 和可选 `apiKey` | 配置状态或连接测试结果 |
 | `POST /api/vision/recognize` | PNG、JPEG 或 WebP 照片的 Base64 data URL `image`，以及按左上、右上、右下、左下排列的图像像素坐标 `corners` | 可导入球位 `balls`、识别置信度、警告及耗时。缺少模型配置时返回 `503`。 |
 
 例如，只剩 9 号时，下面这一杆从右下往左上打。角度以向右为 0°，顺时针递增，范围为 `[0, 360)`。击点向右、向上为正，距球心最多 0.75 个球半径。在服务运行期间，另开一个终端执行示例，即可同时验证物理仿真和胜负判定。

@@ -9,7 +9,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from .coach import ChatRequest, Strategy, coach_chat, coach_shot, configured_model
+from .coach import ChatRequest, Strategy, coach_chat, coach_shot
+from .llm_settings import configured_model, local_settings_allowed, router as llm_settings_router
 from .physics import (
     LENGTH,
     WIDTH,
@@ -50,6 +51,7 @@ BREAK_RACK: Layout = tuple(
 app = FastAPI(title="CueMaster")
 app.add_middleware(VisionBodyLimitMiddleware)
 app.include_router(vision_router)
+app.include_router(llm_settings_router)
 analysis_lock = Lock()
 
 
@@ -58,6 +60,12 @@ async def request_validation_error(request: Request, exc: RequestValidationError
     if request.url.path == "/api/vision/recognize":
         return JSONResponse(
             {"detail": "照片或四角参数格式不正确"}, status_code=400
+        )
+    if request.url.path.rstrip("/") in ("/api/settings/llm", "/api/settings/llm/test"):
+        return JSONResponse(
+            {"detail": "请填写有效的 HTTP(S) API 地址、模型名称和密钥。"},
+            status_code=422,
+            headers={"Cache-Control": "no-store"},
         )
     return await request_validation_exception_handler(request, exc)
 
@@ -87,7 +95,12 @@ class Stroke(Board):
 
 
 @app.get("/api/table")
+def table_route(request: Request):
+    return {**table(), "llmSettingsAvailable": local_settings_allowed(request)}
+
+
 def table():
+    model = configured_model()
     return dict(
         length=LENGTH,
         width=WIDTH,
@@ -104,7 +117,8 @@ def table():
         },
         offsets=OFFSETS,
         engine="Pooltool 0.5",
-        aiCoachEnabled=configured_model() is not None,
+        aiCoachEnabled=model is not None,
+        aiCoachRevision=model.revision if model else None,
     )
 
 

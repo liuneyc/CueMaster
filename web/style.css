@@ -1560,6 +1560,40 @@ footer {
   min-height: 32px;
   padding: 0;
 }
+.coach-spins {
+  align-self: flex-start;
+}
+.coach-spins > summary {
+  cursor: pointer;
+  align-content: center;
+}
+.coach-spins > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 4px;
+}
+.coach-spins .secondary {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+@media (min-width: 741px) {
+  .strategy-pane .coach-spins {
+    position: relative;
+  }
+  .strategy-pane .coach-spins > div {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    z-index: 2;
+    width: max-content;
+    padding: 6px;
+    background: #fcfbf5;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px #20352a16;
+  }
+}
 .coach-source,
 .coach-preview-bar {
   display: flex;
@@ -2017,32 +2051,10 @@ footer {
     width: 21px;
     height: 21px;
   }
-  .coach-shot-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 10px;
-    margin: 7px 0 0;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-  }
-  .coach-shot-stats > div {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-  .coach-shot-stats dt {
-    font-size: 11px;
+  .coach-shot-cue {
+    margin-top: 6px;
+    font-size: 12px;
     color: var(--muted);
-  }
-  .coach-shot-stats dd {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .coach-shot-stats small {
-    font-weight: 400;
   }
   .coach-conversation.docked .coach-messages {
     gap: 8px;
@@ -2200,7 +2212,8 @@ footer {
   .strategy-pane .coach-actions {
     margin-top: 3px;
   }
-  .strategy-pane .coach-actions button {
+  .strategy-pane .coach-actions button,
+  .strategy-pane .coach-spins > summary {
     min-height: 25px;
     font-size: 11px;
   }
@@ -2240,5 +2253,135 @@ footer {
   .strategy-pane .ref-actions,
   .strategy-pane .reference p {
     margin-top: 5px;
+  }
+}
+
+.model-settings.rules-dialog {
+  width: min(532px, calc(100vw - 24px));
+}
+.model-settings .rules-head {
+  flex: 0 0 auto;
+}
+.model-settings-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.model-settings-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 15px 20px;
+  font-size: 13px;
+}
+.model-settings-source {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #58705d;
+  margin-bottom: 13px;
+  font-size: 12px;
+}
+.model-settings-source i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b69b67;
+}
+.model-settings-source i.connected {
+  background: #6a895e;
+}
+.model-settings-fields {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.model-settings-fields label {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.model-settings-fields input {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid #ced5c5;
+  background: #fffef8;
+  color: var(--ink);
+  font: inherit;
+}
+.model-settings-fields input:focus-visible {
+  outline: 2px solid #a8894c;
+  outline-offset: 1px;
+}
+.model-settings-fields p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.model-settings-notice {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #ebd7c3;
+  background: #f8eee1;
+  color: #795437;
+}
+.model-settings-notice.is-success {
+  border-color: #d9e3d1;
+  background: #eaf0e3;
+  color: #365940;
+}
+.model-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px 13px;
+  border-top: 1px solid var(--line);
+}
+.model-settings-actions > .text-button {
+  margin-right: auto;
+}
+@media (max-width: 740px) {
+  .model-settings.rules-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .model-settings-form,
+  .model-settings-body {
+    flex: 1 1 auto;
+  }
+  .model-settings-body {
+    padding-inline: 14px;
+  }
+  .model-settings-fields input {
+    font-size: 16px;
+  }
+  .model-settings-actions {
+    padding-inline: 14px;
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 405px) {
+  .mast-actions .rules-button {
+    padding-inline: 5px;
+    min-height: 44px;
+  }
+  .mast-actions .rules-button canvas {
+    display: none;
+  }
+  .mast-actions .mode-switch button {
+    padding-inline: 8px;
   }
 }

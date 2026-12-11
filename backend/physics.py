@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from math import dist, sqrt
+from typing import Literal
 
 from .engine_config import load_pooltool
 
@@ -16,6 +17,7 @@ LENGTH, WIDTH = float(DEFAULT_TABLE.l), float(DEFAULT_TABLE.w)
 RADIUS = pt.Ball.create("cue").params.R
 MAX_SIMULATION_EVENTS = 256
 FROZEN_CLEARANCE = 1e-6
+RailSide = Literal["left", "right", "top", "bottom"]
 Point = tuple[float, float]
 Layout = tuple[tuple[int, float, float], ...]
 
@@ -94,6 +96,11 @@ def straight_cushions():
 
 STRAIGHT_CUSHIONS = tuple(straight_cushions())
 STRAIGHT_CUSHION_IDS = frozenset(rail.id for rail in STRAIGHT_CUSHIONS)
+CUSHION_SIDES: dict[str, RailSide] = {
+    rail.id: ("left" if rail.inward > 0 else "right") if rail.axis == 1
+    else ("top" if rail.inward > 0 else "bottom")
+    for rail in STRAIGHT_CUSHIONS
+}
 
 
 def release_frozen_balls(layout: Layout) -> Layout:
@@ -203,6 +210,20 @@ class Result:
     cue_rails_before: int
 
     @cached_property
+    def cue_rail(self) -> RailSide | None:
+        """Name the cushion only for a single straight-rail contact before a ball."""
+        if self.cue_rails_before != 1:
+            return None
+        for event in self.shot.events:
+            if "cue" not in event.ids:
+                continue
+            if event.event_type == pt.EventType.BALL_BALL:
+                break
+            if event.event_type == pt.EventType.BALL_LINEAR_CUSHION:
+                return CUSHION_SIDES.get(event.ids[1])
+        return None
+
+    @cached_property
     def object_contacts(self):
         contacts = set()
         for event in self.shot.events:
@@ -248,6 +269,7 @@ class Result:
     def replay(self):
         return dict(
             first=self.first,
+            cueRail=self.cue_rail,
             pockets=self.pocketed,
             pocketEntries=self.pocket_entries,
             potted=sorted(self.pocketed),
