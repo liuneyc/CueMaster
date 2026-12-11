@@ -1,4 +1,4 @@
-"""Generate straight pots and low-ball-to-nine combinations, then rank real shots."""
+"""Generate direct, combination, and bank routes, then rank simulated shots."""
 
 from dataclasses import dataclass
 from functools import lru_cache
@@ -23,6 +23,8 @@ SPEEDS = (1.05, 1.55, 2.10)
 SPINS = (0.0, -0.55, 0.50)
 OFFSETS = (-0.65, 0.0, 0.65)
 PROBE_EXTRA_ROUTES = 4
+SPECIAL_ROUTE_LIMIT = 12
+PROBE_SPECIAL_ROUTES = 3
 WINS = (Outcome.EARLY, Outcome.CLEAR)
 
 
@@ -35,6 +37,7 @@ class Route:
     angle: float
     cut: float
     travel: float
+    bank_rail: str | None = None
 
     @property
     def difficulty(self):
@@ -96,9 +99,9 @@ def along_cushion(obj, pocket, center, radius):
     return None
 
 
-def route_to(balls, first, target, pocket, aim):
+def route_to(balls, first, target, pocket, aim, *, bounce=None, bank_rail=None):
     cue, low, obj = balls[0], balls[first], balls[target]
-    exit_point = aim if target == first else contact(obj, aim)
+    exit_point = (bounce or aim) if target == first else contact(obj, aim)
     if target != first and cut_angle(low, exit_point, obj, aim) > 76:
         return None
     ghost = contact(low, exit_point)
@@ -111,6 +114,8 @@ def route_to(balls, first, target, pocket, aim):
     segments = [(cue, ghost, {0, first}), (low, exit_point, {0, first, target})]
     if first != target:
         segments.append((obj, aim, {0, first, target}))
+    if bounce is not None:
+        segments.append((bounce, aim, {0, first}))
     if any(
         not path_open(a, b, [p for n, p in balls.items() if n not in skip])
         for a, b, skip in segments
@@ -124,14 +129,17 @@ def route_to(balls, first, target, pocket, aim):
         degrees(atan2(ghost[1] - cue[1], ghost[0] - cue[0])),
         cut,
         sum(dist(a, b) for a, b, _ in segments),
+        bank_rail,
     )
 
 
-def route_tiers(layout: Layout):
+def route_tiers(layout: Layout, targets=None):
     balls = {n: (x, y) for n, x, y in layout}
     first = min(n for n in balls if n)
     centers, offsets, refinements = [], [], []
-    for target in dict.fromkeys((first, 9)):
+    if targets is None:
+        targets = dict.fromkeys((first, 9))
+    for target in targets:
         obj = balls[target]
         for pocket, center in POCKETS.items():
             radius = POCKET_RADII[pocket]
@@ -157,6 +165,48 @@ def route_tiers(layout: Layout):
     return centers, offsets, refinements
 
 
+def bank_routes(layout: Layout):
+    balls = {n: (x, y) for n, x, y in layout}
+    first = min(n for n in balls if n)
+    obj = balls[first]
+    groups = []
+    for rail in STRAIGHT_CUSHIONS:
+        axis, normal = rail.axis, 1 - rail.axis
+        edge = rail.edge + rail.inward * RADIUS
+        incoming = rail.inward * (obj[normal] - edge)
+        if incoming < 2 * RADIUS:
+            continue
+        for pocket, center in POCKETS.items():
+            outgoing = rail.inward * (center[normal] - edge)
+            if outgoing <= 0:
+                continue
+            routes, seen = [], set()
+            # Sample both geometric and shortened rebounds before simulating the shot.
+            for rebound, fraction in ((1.2, 0), (1.0, 0), (1.4, 0), (1.2, -0.6), (1.2, 0.6)):
+                along = obj[axis] + (center[axis] - obj[axis]) * incoming / (
+                    incoming + rebound * outgoing
+                )
+                bounce = (along, edge) if axis == 0 else (edge, along)
+                aim = pocket_entry(bounce, center, POCKET_RADII[pocket], fraction)
+                if aim is None or rail.inward * (aim[normal] - edge) <= 0:
+                    continue
+                along = obj[axis] + (aim[axis] - obj[axis]) * incoming / (
+                    incoming + rebound * rail.inward * (aim[normal] - edge)
+                )
+                if not rail.span[0] + RADIUS <= along <= rail.span[1] - RADIUS:
+                    continue
+                bounce = (along, edge) if axis == 0 else (edge, along)
+                route = route_to(balls, first, first, pocket, aim, bounce=bounce, bank_rail=rail.id)
+                if route and round(route.angle, 5) not in seen:
+                    routes.append(route)
+                    seen.add(round(route.angle, 5))
+            if routes:
+                groups.append(routes)
+    groups.sort(key=lambda routes: routes[0].difficulty)
+    # Probe distinct cushions and pockets before revisiting a route with a different rebound.
+    return [group[i] for i in range(5) for group in groups if len(group) > i]
+
+
 @dataclass
 class Shot:
     route: Route
@@ -164,6 +214,7 @@ class Shot:
     spin: float
     result: Result
     hits: int
+    win_hits: int
     following: "Shot | None" = None
 
     @property
@@ -178,7 +229,19 @@ class Shot:
 
 
 def successful(result, route):
-    return result is not None and (
+    if result is None or result.first != route.first:
+        return False
+    if route.bank_rail or route.first != route.target:
+        if result.outcome not in (*WINS, Outcome.CONTINUE):
+            return False
+        if result.pocketed.get(route.target) != route.pocket:
+            return False
+        if result.outcome in WINS and route.target != 9:
+            return False
+        if route.bank_rail:
+            return result.object_banks.get(route.target) == [route.bank_rail]
+        return frozenset((route.first, route.target)) in result.object_contacts
+    return (
         result.outcome in WINS
         or (
             result.outcome == Outcome.CONTINUE
@@ -198,12 +261,16 @@ def score(layout, route, speed, spin):
     result = trial(layout, route.angle, speed, spin)
     if not successful(result, route):
         return None
-    hits = 1 + sum(
-        successful(trial(layout, route.angle + d, speed, spin), route)
-        for d in OFFSETS
-        if d
-    )
-    return Shot(route, speed, spin, result, hits)
+    hits = 1
+    win_hits = int(result.outcome in WINS)
+    for offset in OFFSETS:
+        if offset == 0:
+            continue
+        sample = trial(layout, route.angle + offset, speed, spin)
+        if successful(sample, route):
+            hits += 1
+            win_hits += sample.outcome in WINS
+    return Shot(route, speed, spin, result, hits, win_hits)
 
 
 def route_shots(layout, route, spins):
@@ -212,6 +279,18 @@ def route_shots(layout, route, spins):
             shot = score(layout, route, speed, spin)
             if shot:
                 yield shot
+
+
+def special_shots(layout, spins, limit):
+    first = min(n for n, _, _ in layout if n)
+    others = [n for n, _, _ in layout if n not in (0, first, 9)]
+    combinations = [
+        route for tier in route_tiers(layout, others)
+        for route in sorted(tier, key=lambda route: route.difficulty)
+    ]
+    for routes in (combinations, bank_routes(layout)):
+        for route in routes[:limit]:
+            yield from route_shots(layout, route, spins)
 
 
 def attacking_shots(layout, spins, *, extra_limit=None, prefer_nine=False):
@@ -248,23 +327,36 @@ def attacking_shots(layout, spins, *, extra_limit=None, prefer_nine=False):
 
 
 def next_shot(layout):
+    def next_key(shot):
+        return (shot.win_hits == len(OFFSETS), shot.hits >= 2, shot.key)
+
     best = None
     for shot in attacking_shots(
         layout, (0.0,), extra_limit=PROBE_EXTRA_ROUTES, prefer_nine=True
     ):
-        if best is None or shot.key > best.key:
+        if best is None or next_key(shot) > next_key(best):
             best = shot
         if (
-            best.hits == len(OFFSETS)
-            and (best.result.outcome in WINS or shot.route.target != 9)
+            best.win_hits == len(OFFSETS)
+            or best.hits == len(OFFSETS) and shot.route.target != 9
         ):
             break
+    if best is None or best.hits < 2:
+        for shot in special_shots(layout, (0.0,), PROBE_SPECIAL_ROUTES):
+            if best is None or next_key(shot) > next_key(best):
+                best = shot
     return best
+
+
+def position_ready(hits, next_hits):
+    return min(hits, next_hits) >= 2
 
 
 def position_key(shot):
     nxt = shot.following
     return (
+        shot.win_hits == len(OFFSETS),
+        bool(nxt and position_ready(shot.hits, nxt.hits)),
         shot.result.outcome in WINS,
         shot.hits
         * (len(OFFSETS) if shot.result.outcome in WINS else nxt.hits if nxt else 0),
@@ -272,6 +364,14 @@ def position_key(shot):
         -nxt.route.difficulty if nxt else -10.0,
         shot.key,
     )
+
+
+def route_type(shot):
+    if shot.route.bank_rail:
+        return "bank"
+    if shot.route.first != shot.route.target:
+        return "combination"
+    return "direct"
 
 
 def describe(shot):
@@ -288,6 +388,7 @@ def describe(shot):
             ghost=nxt.route.ghost,
             cut=round(nxt.route.cut, 1),
             hits=nxt.hits,
+            routeType=route_type(nxt),
             targetPath=[
                 (x, y) for _, x, y, potted in nxt.result.frames[target] if not potted
             ] + [entry],
@@ -303,12 +404,15 @@ def describe(shot):
         spin=shot.spin,
         cut=round(r.cut, 1),
         hits=shot.hits,
+        winHits=shot.win_hits,
+        routeType=route_type(shot),
         next=next_line,
     )
 
 
 def attack_analysis(layout: Layout):
     candidates = list(attacking_shots(layout, SPINS))
+    candidates.extend(special_shots(layout, SPINS, SPECIAL_ROUTE_LIMIT))
     if not candidates:
         return dict(choices={}, same=False, candidates=0)
     greedy = max(candidates, key=lambda s: s.key)
@@ -325,6 +429,14 @@ def attack_analysis(layout: Layout):
         same=positional is greedy,
         candidates=len(candidates),
     )
+    for name in ("combination", "bank"):
+        alternate = max(
+            (shot for shot in candidates if route_type(shot) == name),
+            key=position_key,
+            default=None,
+        )
+        if alternate is not None:
+            attacks[name] = describe(alternate)
     # Both original policies can prefer a risky early nine over a reliable pot.
     if max(greedy.hits, positional.hits) < len(OFFSETS):
         steady = max(
@@ -359,7 +471,12 @@ def opponent_hits(layout, stop_at=len(OFFSETS)):
     for shot in attacking_shots(layout, SPINS, extra_limit=PROBE_EXTRA_ROUTES):
         best = max(best, shot.hits)
         if best >= stop_at:
-            break
+            return best
+    if best < 2:
+        for shot in special_shots(layout, (0.0,), PROBE_SPECIAL_ROUTES):
+            best = max(best, shot.hits)
+            if best >= stop_at:
+                break
     return best
 
 
@@ -447,7 +564,15 @@ def best_safety(layout):
     )
 
 
-def recommendation(choices, safety):
+def recommendation(choices, safety, steady_attack=None):
+    for strategy in ("position", "greedy"):
+        if choices.get(strategy, {}).get("winHits") == len(OFFSETS):
+            return strategy
+    position = choices.get("position")
+    if position and position.get("next") and position_ready(position["hits"], position["next"]["hits"]):
+        return "position"
+    if steady_attack:
+        return "steadyAttack"
     for strategy in ("position", "greedy"):
         if strategy in choices and choices[strategy]["hits"] == len(OFFSETS):
             return strategy
@@ -455,7 +580,7 @@ def recommendation(choices, safety):
         not choices or (safety["hits"] >= 2 and safety["opponentHits"] <= 1)
     ):
         return "safety"
-    return "position" if choices else None
+    return "position" if position else "greedy" if "greedy" in choices else None
 
 
 @lru_cache(maxsize=48)
@@ -465,9 +590,5 @@ def analyze(layout: Layout):
     return dict(
         **attacks,
         safety=safety,
-        recommended=(
-            "steadyAttack"
-            if "steadyAttack" in attacks
-            else recommendation(attacks["choices"], safety)
-        ),
+        recommended=recommendation(attacks["choices"], safety, attacks.get("steadyAttack")),
     )

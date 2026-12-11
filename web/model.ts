@@ -26,15 +26,21 @@ export type Table = {
   presets: Record<PresetId, { name: string; balls: Ball[] }>;
   offsets: number[];
   engine: string;
+  aiCoachEnabled?: boolean;
 };
 export const strategyLabels = {
   auto: "自动攻守",
   greedy: "当前进球优先",
   position: "兼顾下一杆",
   safety: "防守",
+  combination: "传球",
+  bank: "翻袋",
+  ai: "AI 选杆",
 } as const;
-export const strategies = ["auto", "greedy", "position", "safety"] as const;
+export const strategies = ["auto", "greedy", "position", "safety", "combination", "bank"] as const;
+export type RuleStrategy = (typeof strategies)[number];
 export type Strategy = keyof typeof strategyLabels;
+type RouteType = "direct" | "combination" | "bank";
 export type Next = {
   first: number;
   target: number;
@@ -43,6 +49,7 @@ export type Next = {
   targetPath?: Point[];
   cut: number;
   hits: number;
+  routeType?: RouteType;
 };
 export type Frame = [number, number, number, number];
 export type Playback = {
@@ -69,6 +76,7 @@ export type AttackShot = Plan & {
   pocket: string;
   cut: number;
   next: Next | null;
+  routeType?: RouteType;
 };
 export type SafetyShot = Plan & {
   pocket: null;
@@ -81,7 +89,7 @@ export function safetyText(s: SafetyShot) {
   const approach = s.cueRailsBefore ? "母球先走一库，再碰" : "母球直接碰";
   const reply = s.opponentHits
     ? "对手最稳的进攻路线在三次试打中进球 " + s.opponentHits + " 次。"
-    : "从实际停点试打，未找到对手能打进的直攻或组合进 9 路线。";
+    : "从实际停点试打，未找到对手能打进的路线。";
   return (
     approach +
     s.first +
@@ -122,18 +130,21 @@ export type Analysis = {
   breakStroke?: Stroke;
   choices: Partial<Record<"position" | "greedy", AttackShot>>;
   safety: SafetyShot | null;
-  recommended: Exclude<Strategy, "auto"> | "steadyAttack" | null;
+  recommended: "greedy" | "position" | "safety" | "steadyAttack" | null;
   steadyAttack?: AttackShot;
+  combination?: AttackShot;
+  bank?: AttackShot;
   same: boolean;
   candidates: number;
 };
 export function selectedShot(
   a: Analysis | null,
-  kind: Strategy,
+  kind: RuleStrategy,
 ): Shot | undefined {
   const choice = kind === "auto" ? a?.recommended : kind;
   if (!a || !choice) return undefined;
-  if (choice === "steadyAttack") return a.steadyAttack;
+  if (choice === "steadyAttack" || choice === "combination" || choice === "bank")
+    return a[choice];
   return choice === "safety" ? (a.safety ?? undefined) : a.choices[choice];
 }
 export const pocketName: Record<string, string> = {

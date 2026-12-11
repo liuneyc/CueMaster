@@ -162,6 +162,24 @@ class NineBallTests(unittest.TestCase):
             )
             self.assertIn(8, [b["id"] for b in s["end"]])
 
+    def test_combination_can_pot_a_ball_other_than_nine(self):
+        layout = ((0, 0.84, 0.42), (2, 0.60, 0.30), (4, 0.36, 0.18), (9, 1.53, 0.70))
+        shot = plan(Board(balls=serialize_layout(layout)))["combination"]
+        self.assertEqual((shot["routeType"], shot["first"], shot["target"]), ("combination", 2, 4))
+        actual = shoot(coach_stroke(layout, shot))
+        self.assertEqual((actual["first"], actual["pockets"], actual["outcome"]), (2, {4: "lb"}, Outcome.CONTINUE))
+        replay = simulate(layout, shot["angle"], shot["speed"], shot["spin"])
+        self.assertIn(frozenset((2, 4)), replay.object_contacts)
+
+    def test_bank_replays_a_single_object_cushion_contact_and_pots(self):
+        layout = ((0, 0.39, 0.62), (9, 0.64, 0.46))
+        shot = plan(Board(balls=serialize_layout(layout)))["bank"]
+        self.assertEqual((shot["routeType"], shot["first"], shot["target"]), ("bank", 9, 9))
+        actual = shoot(coach_stroke(layout, shot))
+        self.assertEqual((actual["pockets"], actual["outcome"]), ({9: shot["pocket"]}, Outcome.CLEAR))
+        replay = simulate(layout, shot["angle"], shot["speed"], shot["spin"])
+        self.assertEqual(len(replay.object_banks[9]), 1)
+
     def test_default_lesson_and_exact_replay_endpoint(self):
         a = analyze(PRESET)
         g, p = a["choices"]["greedy"], a["choices"]["position"]

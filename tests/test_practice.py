@@ -74,6 +74,19 @@ class PracticeTests(unittest.TestCase):
         self.assertEqual(recommendation({}, safety), "safety")
         self.assertIsNone(recommendation({}, None))
 
+    def test_automatic_prefers_two_playable_shots_except_for_a_stable_win(self):
+        safety = dict(hits=3, opponentHits=0)
+        steady = dict(hits=3, winHits=0)
+        position = dict(hits=2, next=dict(hits=2))
+        choices = {"greedy": steady, "position": position}
+        self.assertEqual(recommendation(choices, safety, steady), "position")
+        self.assertEqual(recommendation({**choices, "greedy": {**steady, "winHits": 3}}, safety), "greedy")
+
+        position["next"] = dict(hits=1)
+        self.assertEqual(recommendation(choices, safety), "greedy")
+        choices["greedy"] = dict(hits=2, winHits=0)
+        self.assertEqual(recommendation(choices, safety), "safety")
+
     def test_completely_surrounded_cue_has_no_invented_plan(self):
         ring = [
             (

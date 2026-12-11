@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Icon } from "./Icons";
 import {
   angleLabel,
@@ -20,6 +20,8 @@ type Props = {
   strategy: Strategy;
   onStrategy: (kind: Strategy) => void;
   opening: boolean;
+  aiEnabled: boolean;
+  coachControls?: ReactNode;
   reference?: Shot;
   visible: boolean;
   onVisible: (v: boolean) => void;
@@ -35,6 +37,8 @@ export function PlayerPanel({
   strategy,
   onStrategy,
   opening,
+  aiEnabled,
+  coachControls,
   reference,
   visible,
   onVisible,
@@ -200,7 +204,7 @@ export function PlayerPanel({
                   value={strategy}
                   onChange={(e) => onStrategy(e.target.value as Strategy)}
                 >
-                  {strategies.map((k) => (
+                  {(aiEnabled ? [...strategies, "ai"] as const : strategies).map((k) => (
                     <option key={k} value={k}>
                       {strategyLabels[k]}
                     </option>
@@ -227,6 +231,7 @@ export function PlayerPanel({
                         "。"
                       : "当前没有推荐路线，可自行瞄准出杆。"}
               </p>
+              {coachControls}
             </section>
           )}
         </>

@@ -26,6 +26,7 @@ def table_xy(vector) -> Point:
 
 POCKETS = {k: table_xy(p.center) for k, p in DEFAULT_TABLE.pockets.items()}
 POCKET_RADII = {k: float(p.radius) for k, p in DEFAULT_TABLE.pockets.items()}
+RAIL_SEGMENTS = ((3, 2, 4), (6, 5, 7), (9, 8, 10), (12, 11, 13), (15, 14, 16), (18, 17, 1))
 
 
 def cushion_geometry():
@@ -49,14 +50,7 @@ def cushion_geometry():
     # Walk the six Pooltool rail noses clockwise in public coordinates. Each jaw
     # line has a matching circular segment tangent to both the line and the nose.
     rails = []
-    for nose_id, first, last in [
-        (3, 2, 4),
-        (6, 5, 7),
-        (9, 8, 10),
-        (12, 11, 13),
-        (15, 14, 16),
-        (18, 17, 1),
-    ]:
+    for nose_id, first, last in RAIL_SEGMENTS:
         line = segments.linear[str(nose_id)]
         nose = (table_xy(line.p1), table_xy(line.p2))
         start, end = jaw(str(first), nose), jaw(str(last), nose)
@@ -70,6 +64,7 @@ CUSHIONS = cushion_geometry()
 
 @dataclass(frozen=True)
 class StraightCushion:
+    id: str
     axis: int
     span: tuple[float, float]
     edge: float
@@ -88,6 +83,7 @@ def straight_cushions():
         a, b = rail["start"]["nose"], rail["end"]["nose"]
         axis = int(a[0] == b[0])
         yield StraightCushion(
+            str(RAIL_SEGMENTS[i][0]),
             axis,
             (min(a[axis], b[axis]), max(a[axis], b[axis])),
             a[1 - axis],
@@ -97,6 +93,7 @@ def straight_cushions():
 
 
 STRAIGHT_CUSHIONS = tuple(straight_cushions())
+STRAIGHT_CUSHION_IDS = frozenset(rail.id for rail in STRAIGHT_CUSHIONS)
 
 
 def release_frozen_balls(layout: Layout) -> Layout:
@@ -204,6 +201,24 @@ class Result:
     first: int | None
     rail_after: bool
     cue_rails_before: int
+
+    @cached_property
+    def object_contacts(self):
+        contacts = set()
+        for event in self.shot.events:
+            if event.event_type == pt.EventType.BALL_BALL and "cue" not in event.ids:
+                contacts.add(frozenset(number(ball) for ball in event.ids))
+        return contacts
+
+    @cached_property
+    def object_banks(self):
+        banks: dict[int, list[str]] = {}
+        for event in self.shot.events:
+            if event.event_type == pt.EventType.BALL_LINEAR_CUSHION:
+                ball, cushion = event.ids
+                if ball != "cue" and cushion in STRAIGHT_CUSHION_IDS:
+                    banks.setdefault(number(ball), []).append(cushion)
+        return banks
 
     @cached_property
     def pocket_entries(self):

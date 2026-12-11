@@ -6,6 +6,11 @@ import { SetupDialog } from "./SetupDialog";
 import { Icon } from "./Icons";
 import { TableView } from "./TableView";
 import { PlayerPanel } from "./PlayerPanel";
+import { GameLog, useDesktopWorkspace, WorkspaceTabs } from "./Workspace";
+import type { WorkspaceTab } from "./Workspace";
+import { CoachActions, CoachConversation, useCoach } from "./Coach";
+import type { Coach } from "./Coach";
+import { request } from "./api";
 import {
   angleLabel,
   pocketName,
@@ -30,18 +35,6 @@ import type {
 } from "./model";
 import "./style.css";
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    throw Error(
-      typeof detail.detail === "string"
-        ? detail.detail
-        : "仿真请求失败，请重试。",
-    );
-  }
-  return res.json();
-}
 function Explanation({
   shot: s,
   alternate,
@@ -52,39 +45,33 @@ function Explanation({
   kind: Strategy;
 }) {
   if (s.pocket === null) return <>{safetyText(s)}</>;
-  if (s.outcome === "early")
-    return (
-      <>
-        先碰 {s.first} 号，通过组合球将 9 号送入{pocketName[s.pocket]}
-        ，这一杆即可获胜。
-      </>
-    );
-  if (s.outcome === "clear")
-    return (
-      <>
-        先碰 {s.first} 号，将 9 号送入{pocketName[s.pocket]}后完成清台。
-      </>
-    );
-  const action =
-    spinName(s.spin) +
-    "将 " +
-    s.target +
-    " 号送入" +
-    pocketName[s.pocket] +
-    "。";
+  const pocket = pocketName[s.pocket];
+  const route = s.routeType === "bank"
+    ? `将 ${s.target} 号碰库翻入${pocket}`
+    : s.first !== s.target
+      ? `先碰 ${s.first} 号，将 ${s.target} 号传入${pocket}`
+      : `将 ${s.target} 号送入${pocket}`;
+  if (s.outcome === "early" || s.outcome === "clear")
+    return <>{route}，{s.outcome === "early" ? "提前获胜" : "完成清台"}。</>;
+  const action = spinName(s.spin) + route + "。";
   if (!s.next)
-    return <>{action}从母球停点向前试打，未找到可接续的直攻或组合球。</>;
+    return <>{action}从母球停点试打，未找到可接续的进球线路。</>;
+  const next = s.next.routeType === "bank"
+    ? `翻袋 ${s.next.target} 号`
+    : s.next.first !== s.next.target
+      ? `用 ${s.next.first} 号传 ${s.next.target} 号`
+      : `接打 ${s.next.first} 号`;
   const compare = alternate?.next?.cut;
   if (kind === "position" && compare !== undefined && compare > s.next.cut + 1)
     return (
       <>
-        {action}接打 {s.next.first} 号的切角从 <b>{compare}°</b> 降至{" "}
+        {action}{next}的切角从 <b>{compare}°</b> 降至{" "}
         <b>{s.next.cut}°</b>，母球更接近下一杆的进球线。
       </>
     );
   return (
     <>
-      {action}母球停稳后，接打 {s.next.first} 号的切角为 <b>{s.next.cut}°</b>
+      {action}母球停稳后，{next}的切角为 <b>{s.next.cut}°</b>
       ，三次偏差试打中有 <b>{s.next.hits}</b> 次进球。
     </>
   );
@@ -97,6 +84,11 @@ function Advice({
   loading,
   ended,
   offsets,
+  shot: s,
+  aiEnabled,
+  coach,
+  onOpenCoach,
+  docked,
 }: {
   a: Analysis | null;
   kind: Strategy;
@@ -105,10 +97,19 @@ function Advice({
   loading: boolean;
   ended: string;
   offsets: number[];
+  shot?: Shot;
+  aiEnabled: boolean;
+  coach?: Coach;
+  onOpenCoach: () => void;
+  docked: boolean;
 }) {
   const resolved = kind === "auto" ? a?.recommended : kind;
-  const s = selectedShot(a, kind),
-    alternate = a?.choices[resolved === "greedy" ? "position" : "greedy"];
+  const alternate = a?.choices[resolved === "greedy" ? "position" : "greedy"];
+  const thread = coach?.thread;
+  const strategyOptions: Strategy[] = strategies.filter(
+    (strategy) => strategy !== "combination" && strategy !== "bank" || kind === strategy || !!a?.[strategy],
+  );
+  if (aiEnabled) strategyOptions.push("ai");
   return (
     <aside className="advice panel">
       <div className="section-title">
@@ -118,10 +119,10 @@ function Advice({
         <h2>击球策略</h2>
       </div>
       <div className="strategy-switch" role="group" aria-label="策略选择">
-        {strategies.map((k) => (
+        {strategyOptions.map((k) => (
           <button
             key={k}
-            className={kind === k ? "selected" : ""}
+            className={(kind === k ? "selected " : "") + (k === "ai" ? "coach-strategy" : "")}
             aria-pressed={kind === k}
             disabled={busy}
             onClick={() => onKind(k)}
@@ -130,6 +131,20 @@ function Advice({
           </button>
         ))}
       </div>
+      {kind === "ai" && thread?.selection?.fallback && (
+        <div className="coach-source">
+          <span>{thread.selection.shot ? "采用现有策略 · " : ""}{thread.selection.fallback}</span>
+          <button className="text-button" disabled={busy || !!thread.pending} onClick={coach?.retrySelection}>
+            重试选杆
+          </button>
+        </div>
+      )}
+      {kind === "ai" && thread?.error && !thread.selection && (
+        <div className="coach-source">
+          <span>采用现有策略 · {thread.error}</span>
+          <button className="text-button" disabled={busy} onClick={coach?.retrySelection}>重试选杆</button>
+        </div>
+      )}
       {s ? (
         <>
           <div className="aim-row">
@@ -186,23 +201,41 @@ function Advice({
               </em>
             </strong>
           </div>
+          {kind === "ai" && s.next && (
+            <div className="stability">
+              <span>下一杆偏差试打</span>
+              <strong>{s.next.hits} <em>/ {offsets.length} 次进球</em></strong>
+            </div>
+          )}
           <div className="explanation">
             <h3>
               <Icon name="lamp" size={17} />
-              {s.pocket === null ? "防守解读" : "走位解读"}
+              {coach ? "为什么选这杆" : s.pocket === null ? "防守解读" : "走位解读"}
             </h3>
             <p>
-              <Explanation
-                shot={s}
-                alternate={alternate}
-                kind={resolved === "steadyAttack" ? "auto" : (resolved ?? kind)}
-              />
+              {(!docked && thread?.explanation?.reply) || (
+                <Explanation
+                  shot={s}
+                  alternate={alternate}
+                  kind={resolved === "steadyAttack" ? "auto" : (resolved ?? kind)}
+                />
+              )}
             </p>
+            {coach && (
+              <>
+                {thread?.pending === "reply" && !thread.explanation && (
+                  <small className="coach-status" role="status">正在生成教练解读…</small>
+                )}
+                <div className="coach-desktop-entry">
+                  <CoachActions coach={coach} shot={s} onOpen={onOpenCoach} />
+                </div>
+              </>
+            )}
           </div>
-          {s.pocket !== null && a?.same && (
+          {kind !== "ai" && s.pocket !== null && a?.same && (
             <small className="same">两种进攻策略选中了同一杆。</small>
           )}
-          {a &&
+          {kind !== "ai" && a &&
             !a.same &&
             s.next &&
             a.choices.greedy?.next &&
@@ -239,7 +272,8 @@ function Advice({
           <Icon name={ended ? "flag" : "aim"} size={32} />
           <h3>
             {ended ||
-              (loading ? "正在计算走位…" : a ? "暂无可行方案" : "等待球形分析")}
+              (thread?.pending === "selection" ? "AI 正在选杆和试打…" :
+                loading ? "正在计算走位…" : a ? "暂无可行方案" : "等待球形分析")}
           </h3>
           <p>
             {ended
@@ -302,16 +336,69 @@ function App() {
     [placementError, setPlacementError] = useState(""),
     [handoff, setHandoff] = useState(false),
     [playback, setPlayback] = useState<Playback | null>(null);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const desktop = useDesktopWorkspace();
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("strategy");
+  const [preview, setPreview] = useState<{ key: string; replay: Playback; time: number } | null>(null);
+  const previewFrame = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
   const rulesButton = useRef<HTMLButtonElement>(null);
-  const shot = selectedShot(analysis, kind);
-  const stroke =
-    draft ?? analysis?.breakStroke ?? recommendedStroke(balls, shot);
   const initial = useRef<Setup>({ source: "break", balls: [] }),
     revision = useRef(0),
     pending = useRef<AbortController | null>(null),
     raf = useRef(0),
     finishAnimation = useRef<(() => void) | null>(null);
+  const aiEnabled = !!table?.aiCoachEnabled && !analysis?.breakStroke;
+  const ruleShot = selectedShot(analysis, kind === "ai" ? "auto" : kind);
+  const coachKey = aiEnabled && analysis && !busy && !placing && !ended && (ruleShot || kind === "ai")
+    ? revision.current + ":" + kind
+    : null;
+  const coachLabel = "第 " + (history.length + 1) + " 杆 · " + labels[kind];
+  const coach = useCoach(coachKey, balls, kind, coachLabel);
+  const shot = kind === "ai" && !analysis?.breakStroke
+    ? coach.thread?.selection?.shot ?? (coach.thread?.error && !coach.thread.pending ? ruleShot : undefined)
+    : ruleShot;
+  const stroke = draft ?? analysis?.breakStroke ?? recommendedStroke(balls, shot);
+  const visiblePreview = !editor && preview && preview.key === coachKey ? preview : null;
+  const coachAvailable = !!coachKey && !!shot;
+  useEffect(() => {
+    if (desktop && workspaceTab === "coach" && coachAvailable) coach.prepare();
+  }, [desktop, workspaceTab, coachKey, coachAvailable]);
+
+  function openCoach() {
+    if (desktop) {
+      setWorkspaceTab("coach");
+      requestAnimationFrame(() =>
+        document.getElementById("workspace-tab-coach")?.focus({ preventScroll: true }),
+      );
+    } else {
+      setCoachOpen(true);
+    }
+  }
+
+  useEffect(() => {
+    setPreview(null);
+    return () => cancelAnimationFrame(previewFrame.current);
+  }, [coachKey, editor]);
+
+  function previewShot(replay: Playback) {
+    if (!coachKey) return;
+    if (window.matchMedia("(max-width: 740px)").matches) {
+      setCoachOpen(false);
+      stageRef.current?.scrollIntoView({ block: "center" });
+    }
+    cancelAnimationFrame(previewFrame.current);
+    const start = performance.now();
+    const key = coachKey;
+    setPreview({ key, replay, time: 0 });
+    function frame(now: number) {
+      const elapsed = Math.min(replay.duration, (now - start) / 1000);
+      setPreview({ key, replay, time: elapsed });
+      if (elapsed < replay.duration) previewFrame.current = requestAnimationFrame(frame);
+    }
+    previewFrame.current = requestAnimationFrame(frame);
+  }
   function cancel() {
     revision.current++;
     pending.current?.abort();
@@ -387,6 +474,7 @@ function App() {
     initial.current = setup;
     setBalls(setup.balls);
     setManual(player);
+    if (setup.source === "break") setKind((previous) => previous === "ai" ? "auto" : previous);
     setHistory([]);
     setEditor(false);
     void analyze(setup.balls, revision.current, setup.source === "break");
@@ -431,10 +519,11 @@ function App() {
     let board = balls;
     let current: Analysis | null = analysis;
     let pausedBefore = handoff;
+    const selectedCoachSource = coach.thread?.selection?.source ?? "rule";
     setHandoff(false);
     try {
       do {
-        const coach = selectedShot(current, kind);
+        const coach = kind === "ai" ? shot : selectedShot(current, kind);
         const params = manual ? stroke : recommendedStroke(board, coach);
         const before: Attempt = {
           balls: board,
@@ -466,7 +555,9 @@ function App() {
           const selected = kind === "auto" ? current.recommended! : kind;
           detail = [
             "教练演示",
-            selected === "steadyAttack" ? "稳定进攻" : labels[selected],
+            kind === "ai" && selectedCoachSource === "rule"
+              ? "现有策略（AI 回退）"
+              : selected === "steadyAttack" ? "稳定进攻" : labels[selected],
             spinName(coach.spin),
             coach.pocket === null
               ? coach.cueRailsBefore
@@ -508,7 +599,7 @@ function App() {
         current = await analyze(board, v);
         if (revision.current !== v || pauseForStudent) return;
         pausedBefore = false;
-      } while (continuous && !manual && current);
+      } while (continuous && !manual && kind !== "ai" && current);
     } catch (e) {
       if (v === revision.current)
         setError(e instanceof Error ? e.message : "出杆失败，请重试。");
@@ -557,6 +648,7 @@ function App() {
   function changeMode(player: boolean) {
     if (player === manual) return;
     setManual(player);
+    setWorkspaceTab("strategy");
     setHandoff(false);
     setEditor(false);
     setDraft(null);
@@ -572,6 +664,7 @@ function App() {
     if (ended) return ended;
     if (handoff && !loading) return "防守完成，等待接手";
     if (live) return "击球回放";
+    if (visiblePreview) return "对比试打预览";
     if (loading) return "正在分析";
     if (busy) return "正在推演";
     if (readyToAim) return opening ? "练习开球" : "拖动瞄准线";
@@ -652,7 +745,7 @@ function App() {
           }}
         />
       )}
-      <main className="wrap">
+      <main className="wrap training-layout">
         {error && (
           <div className="error" role="alert">
             {error}
@@ -717,7 +810,7 @@ function App() {
                 }
               />
             )}
-            <div className="stage">
+            <div className="stage" ref={stageRef}>
               <div className="stage-head">
                 <span>
                   <i className={"status-dot " + (live ? "pulse" : "")} />
@@ -732,25 +825,27 @@ function App() {
                   杆
                 </span>
               </div>
-              {table ? (
-                <TableView
-                  table={table}
-                  balls={balls}
-                  shot={manual && !showReference ? undefined : shot}
-                  playback={playback}
-                  aimAngle={readyToAim ? stroke.angle : undefined}
-                  onAim={
-                    readyToAim && !busy
-                      ? (angle) => setDraft({ ...stroke, angle })
-                      : undefined
-                  }
-                  onPlaceCue={placing ? placeCue : undefined}
-                  time={time}
-                  headString={opening}
-                />
-              ) : (
-                <div className="table-loading">正在连接球桌…</div>
-              )}
+              <div className="table-frame">
+                {table ? (
+                  <TableView
+                    table={table}
+                    balls={balls}
+                    shot={manual && !showReference ? undefined : shot}
+                    playback={playback ?? visiblePreview?.replay}
+                    aimAngle={readyToAim && !visiblePreview ? stroke.angle : undefined}
+                    onAim={
+                      readyToAim && !busy && !visiblePreview
+                        ? (angle) => setDraft({ ...stroke, angle })
+                        : undefined
+                    }
+                    onPlaceCue={placing ? placeCue : undefined}
+                    time={time ?? visiblePreview?.time}
+                    headString={opening}
+                  />
+                ) : (
+                  <div className="table-loading">正在连接球桌…</div>
+                )}
+              </div>
               <div className="legend" aria-live="polite">
                 {placing ? (
                   placementError || "点按台面或拖动母球，选好位置后确认。"
@@ -787,6 +882,15 @@ function App() {
                 )}
               </div>
             </div>
+            {visiblePreview && (
+              <div className="coach-preview-bar">
+                <span>对比试打 · {visiblePreview.replay.reason}</span>
+                <button className="text-button" onClick={() => {
+                  cancelAnimationFrame(previewFrame.current);
+                  setPreview(null);
+                }}>结束预览</button>
+              </div>
+            )}
             <div className="controls">
               {placing ? (
                 <button
@@ -834,7 +938,7 @@ function App() {
                     <Icon name="play" size={16} />
                     {manual ? "出杆" : "击这一杆"}
                   </button>
-                  {!manual && (
+                  {!manual && kind !== "ai" && (
                     <button
                       className="secondary"
                       disabled={!shot || busy || loading}
@@ -861,76 +965,117 @@ function App() {
                 回到初始球形
               </button>
             </div>
-          </section>
-          {manual && table && (
-            <PlayerPanel
-              stroke={stroke}
-              speedRange={table.strokeSpeedRange}
-              onChange={setDraft}
-              disabled={busy || loading || editor || !analysis}
-              ended={ended}
-              strategy={kind}
-              onStrategy={(k) => {
-                setDraft(stroke);
-                setKind(k);
-              }}
-              opening={!!analysis?.breakStroke}
-              reference={shot}
-              visible={showReference}
-              onVisible={setShowReference}
-              onAdopt={() =>
-                setDraft(
-                  analysis?.breakStroke ?? recommendedStroke(balls, shot),
-                )
-              }
-              loading={loading}
-            />
-          )}
-          {!manual && (
-            <Advice
-              a={analysis}
-              kind={kind}
-              onKind={setKind}
-              busy={busy}
-              loading={loading}
-              ended={ended}
-              offsets={table?.offsets || [-0.65, 0, 0.65]}
-            />
-          )}
-        </div>
-        <section className="log panel">
-          <div className="log-head">
-            <div className="section-title">
-              <span className="icon-tile">
-                <Icon name="ledger" />
-              </span>
-              <h2>球局记录</h2>
-            </div>
-            <span>{history.length} 杆已完成</span>
-          </div>
-          <div className="log-body">
-            <div className="initial-row">
-              <span className="timeline-dot" />
-              <b>初始球形</b>
-              <span className="ball-list">
-                {startNumbers.map((b) => (
-                  <BallMark key={b.id} id={b.id} />
-                ))}
-              </span>
-              <span className="log-description">
-                {history.length ? "本次练习起点" : "通过摆球设置调整球形"}
-              </span>
-            </div>
-            {history.map((h) => (
-              <div key={h.turn} className="log-row">
-                <span className="timeline-dot done" />
-                <b>第 {h.turn} 杆</b>
-                <span>{h.detail}</span>
-                <strong>{h.reason}</strong>
+            {coachKey && shot && (
+              <div className="coach-mobile-entry">
+                <CoachActions coach={coach} shot={shot} onOpen={openCoach} />
               </div>
-            ))}
+            )}
+            {!desktop && table?.aiCoachEnabled && !coachKey && coach.archive.length > 0 && !coachOpen && (
+              <div className="coach-history-entry">
+                <button className="text-button" onClick={openCoach}>查看教练对话</button>
+              </div>
+            )}
+          </section>
+          <div className="strategy-column">
+            {desktop && <WorkspaceTabs active={workspaceTab} onChange={setWorkspaceTab} />}
+            <section
+              className="workspace-pane strategy-pane"
+              role={desktop ? "tabpanel" : undefined}
+              aria-labelledby={desktop ? "workspace-tab-strategy" : undefined}
+              id="workspace-pane-strategy"
+              hidden={desktop && workspaceTab !== "strategy"}
+            >
+              {manual && table && (
+                <PlayerPanel
+                  stroke={stroke}
+                  speedRange={table.strokeSpeedRange}
+                  onChange={setDraft}
+                  disabled={busy || loading || editor || !analysis}
+                  ended={ended}
+                  strategy={kind}
+                  onStrategy={(k) => {
+                    setDraft(stroke);
+                    setKind(k);
+                  }}
+                  opening={!!analysis?.breakStroke}
+                  aiEnabled={aiEnabled}
+                  coachControls={coachKey && shot ? (
+                    <>
+                      {!desktop && coach.thread?.explanation && <p className="coach-reply">{coach.thread.explanation.reply}</p>}
+                      {coach.thread?.selection?.fallback && <small className="coach-status">{coach.thread.selection.fallback}</small>}
+                      <div className="coach-desktop-entry">
+                        <CoachActions coach={coach} shot={shot} onOpen={openCoach} />
+                      </div>
+                    </>
+                  ) : undefined}
+                  reference={shot}
+                  visible={showReference}
+                  onVisible={setShowReference}
+                  onAdopt={() =>
+                    setDraft(
+                      analysis?.breakStroke ?? recommendedStroke(balls, shot),
+                    )
+                  }
+                  loading={loading}
+                />
+              )}
+              {!manual && (
+                <Advice
+                  a={analysis}
+                  shot={shot}
+                  aiEnabled={aiEnabled}
+                  coach={coachKey ? coach : undefined}
+                  onOpenCoach={openCoach}
+                  docked={desktop}
+                  kind={kind}
+                  onKind={setKind}
+                  busy={busy}
+                  loading={loading}
+                  ended={ended}
+                  offsets={table?.offsets || [-0.65, 0, 0.65]}
+                />
+              )}
+            </section>
+            <section
+              className="workspace-pane coach-pane"
+              role={desktop ? "tabpanel" : undefined}
+              aria-labelledby={desktop ? "workspace-tab-coach" : undefined}
+              id="workspace-pane-coach"
+              hidden={desktop ? workspaceTab !== "coach" : !coachOpen || !table?.aiCoachEnabled}
+            >
+              {(desktop ? workspaceTab === "coach" : coachOpen) && (
+                table?.aiCoachEnabled ? (
+                  <CoachConversation
+                    coach={coach}
+                    label={coachLabel}
+                    contextKey={coachKey}
+                    available={coachAvailable}
+                    onClose={() => setCoachOpen(false)}
+                    onPreview={previewShot}
+                    docked={desktop}
+                    shot={shot}
+                    trialCount={table.offsets.length}
+                  />
+                ) : (
+                  <div className="workspace-empty">
+                    <span className="icon-tile"><Icon name="lamp" /></span>
+                    <h2>AI 教练尚未配置</h2>
+                    <p>连接模型服务后，可查看选杆理由并就当前打法追问。</p>
+                  </div>
+                )
+              )}
+            </section>
+            <section
+              className="workspace-pane record-pane"
+              role={desktop ? "tabpanel" : undefined}
+              aria-labelledby={desktop ? "workspace-tab-record" : undefined}
+              id="workspace-pane-record"
+              hidden={desktop && workspaceTab !== "record"}
+            >
+              <GameLog history={history} startNumbers={startNumbers} desktop={desktop} />
+            </section>
           </div>
-        </section>
+        </div>
         <footer>
           <span className="footer-dot" />
           仿真引擎 Pooltool

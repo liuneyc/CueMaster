@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from .coach import ChatRequest, Strategy, coach_chat, coach_shot, configured_model
 from .physics import (
     LENGTH,
     WIDTH,
@@ -73,6 +74,10 @@ class Board(BaseModel):
     practice_break: bool = Field(False, alias="practiceBreak")
 
 
+class CoachBoard(Board):
+    strategy: Strategy = "ai"
+
+
 class Stroke(Board):
     model_config = ConfigDict(allow_inf_nan=False)
     angle: float = Field(ge=0, lt=360)
@@ -99,6 +104,7 @@ def table():
         },
         offsets=OFFSETS,
         engine="Pooltool 0.5",
+        aiCoachEnabled=configured_model() is not None,
     )
 
 
@@ -176,6 +182,25 @@ def shoot(stroke: Stroke):
         if result.outcome == Outcome.FOUL:
             replay["ballInHand"] = serialize_layout(ball_in_hand(result.layout))
         return replay
+
+
+@app.post("/api/coach/shot")
+def select_coach_shot(board: CoachBoard):
+    model = configured_model()
+    if model is None:
+        raise HTTPException(503, "AI 教练尚未配置。")
+    layout = checked_layout(board)
+    if board.practice_break and is_break_rack(layout):
+        raise HTTPException(422, "开球后可使用 AI 教练。")
+    return coach_shot(layout, board.strategy, analysis_lock, model)
+
+
+@app.post("/api/coach/chat")
+def chat_with_coach(chat: ChatRequest):
+    model = configured_model()
+    if model is None:
+        raise HTTPException(503, "AI 教练尚未配置。")
+    return coach_chat(chat, analysis_lock, model)
 
 
 assets = Path(__file__).resolve().parents[1] / "dist"
