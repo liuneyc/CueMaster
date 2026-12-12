@@ -135,7 +135,7 @@ function Advice({
       </div>
       {kind === "ai" && thread?.selection?.fallback && (
         <div className="coach-source">
-          <span>{thread.selection.shot ? "采用现有策略 · " : ""}{thread.selection.fallback}</span>
+          <span>{thread.selection.shot ? "采用本地试打方案 · " : ""}{thread.selection.fallback}</span>
           <button className="text-button" disabled={busy || !!thread.pending} onClick={coach?.retrySelection}>
             重试选杆
           </button>
@@ -143,7 +143,7 @@ function Advice({
       )}
       {kind === "ai" && thread?.error && !thread.selection && (
         <div className="coach-source">
-          <span>采用现有策略 · {thread.error}</span>
+          <span>{thread.error}</span>
           <button className="text-button" disabled={busy} onClick={coach?.retrySelection}>重试选杆</button>
         </div>
       )}
@@ -274,7 +274,7 @@ function Advice({
           <Icon name={ended ? "flag" : "aim"} size={32} />
           <h3>
             {ended ||
-              (thread?.pending === "selection" ? "AI 正在选杆和试打…" :
+              (thread?.pending === "selection" ? "正在试打候选并请 AI 选杆…" :
                 loading ? "正在计算走位…" : a ? "暂无可行方案" : "等待球形分析")}
           </h3>
           <p>
@@ -365,7 +365,7 @@ function App() {
   const coachLabel = "第 " + (history.length + 1) + " 杆 · " + labels[kind];
   const coach = useCoach(coachKey, balls, kind, coachLabel);
   const shot = kind === "ai" && !analysis?.breakStroke
-    ? coach.thread?.selection?.shot ?? (coach.thread?.error && !coach.thread.pending ? ruleShot : undefined)
+    ? coach.thread?.selection?.shot ?? undefined
     : ruleShot;
   const stroke = draft ?? analysis?.breakStroke ?? recommendedStroke(balls, shot);
   const visiblePreview = !editor && preview && preview.key === coachKey ? preview : null;
@@ -574,7 +574,7 @@ function App() {
           detail = [
             "教练演示",
             kind === "ai" && selectedCoachSource === "rule"
-              ? "现有策略（AI 回退）"
+              ? "本地试打方案"
               : selected === "steadyAttack" ? "稳定进攻" : labels[selected],
             spinName(coach.spin),
             coach.pocket === null
@@ -1039,13 +1039,24 @@ function App() {
                   }}
                   opening={!!analysis?.breakStroke}
                   aiEnabled={aiEnabled}
-                  coachControls={coachKey && shot ? (
+                  coachControls={coachKey && (shot || kind === "ai") ? (
                     <>
                       {!desktop && coach.thread?.explanation && <p className="coach-reply">{coach.thread.explanation.reply}</p>}
                       {coach.thread?.selection?.fallback && <small className="coach-status">{coach.thread.selection.fallback}</small>}
-                      <div className="coach-desktop-entry">
-                        <CoachActions coach={coach} shot={shot} onOpen={openCoach} />
-                      </div>
+                      {!shot && coach.thread?.pending === "selection" && (
+                        <small className="coach-status" role="status">正在试打候选并请 AI 选杆…</small>
+                      )}
+                      {!shot && coach.thread?.error && (
+                        <div className="coach-source">
+                          <small className="coach-status">{coach.thread.error}</small>
+                          <button className="text-button" disabled={busy} onClick={coach.retrySelection}>重试选杆</button>
+                        </div>
+                      )}
+                      {shot && (
+                        <div className="coach-desktop-entry">
+                          <CoachActions coach={coach} shot={shot} onOpen={openCoach} />
+                        </div>
+                      )}
                     </>
                   ) : undefined}
                   reference={shot}

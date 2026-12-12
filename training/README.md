@@ -31,7 +31,7 @@ training/
 | 规范项 | 统一标准 | 实现入口 |
 |---|---|---|
 | 物理与规则 | 完全复用 `backend/physics.py`（Pooltool 0.5.0 九球规则，`1.9812m × 0.9906m`，球半径 `0.028575m`，必须含 `0` 号母球与 `9` 号球） | [physics_adapter.py](common/physics_adapter.py) |
-| 候选动作生成 | 默认 `coach_capped`：复用 `planner.route_tiers`，每杆取最多 2 条路线 × 3 力度 × 3 杆法 = **最多 18 个确定性乱序候选**（`C000`…）；传 `mode="coach_full"` 可无缝对齐网页端 54 候选 | [physics_adapter.py](common/physics_adapter.py) |
+| 候选动作生成 | 默认 `coach_capped`：复用 `planner.route_tiers`，每杆取最多 2 条路线 × 3 力度 × 3 杆法 = **最多 18 个确定性乱序候选**（`C000`…）；`mode="coach_full"` 使用最多 54 个几何候选。网页端 AI 选杆会先试打再提交候选 | [physics_adapter.py](common/physics_adapter.py) |
 | 数据集 JSONL 协议 | 每行含 `state_id`、`episode_id`、`balls`、`candidates`、`best_action_id`、`action_outcomes`，按 `episode_id` 划分 `train/val/test` 杜绝泄漏 | [schema.json](common/schema.json) · [protocol.py](common/protocol.py) |
 | Prompt 防泄漏 | `build_messages` / `build_sft_example` 走字段白名单，`best_action_id`、`action_outcomes`、奖励等字段严禁进入模型输入 | [prompting.py](common/prompting.py) |
 | 模型输出与解析 | 标准输出 `{"action_id":"C000"}`（解析器同时兼容网页端 `{"candidate_id":"..."}`），非法输出严禁静默重试或兜底 | [prompting.py](common/prompting.py) |

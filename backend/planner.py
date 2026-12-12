@@ -258,8 +258,9 @@ def trial(layout, angle, speed, spin):
         return None
 
 
-def score(layout, route, speed, spin):
-    result = trial(layout, route.angle, speed, spin)
+def score(layout, route, speed, spin, *, rollout=None):
+    run_trial = rollout or trial
+    result = run_trial(layout, route.angle, speed, spin)
     if not successful(result, route):
         return None
     hits = 1
@@ -267,7 +268,7 @@ def score(layout, route, speed, spin):
     for offset in OFFSETS:
         if offset == 0:
             continue
-        sample = trial(layout, route.angle + offset, speed, spin)
+        sample = run_trial(layout, route.angle + offset, speed, spin)
         if successful(sample, route):
             hits += 1
             win_hits += sample.outcome in WINS
@@ -375,6 +376,51 @@ def route_type(shot):
     return "direct"
 
 
+def attack_target(shot):
+    return 9 if shot.result.outcome in WINS else shot.route.target
+
+
+def stroke_key(angle, speed, spin):
+    return (round(angle % 360, 8) % 360, speed, spin)
+
+
+def coach_attack_rank(shot):
+    return (
+        shot.win_hits == len(OFFSETS),
+        bool(shot.following and position_ready(shot.hits, shot.following.hits)),
+        shot.hits == len(OFFSETS),
+        shot.hits,
+        position_key(shot),
+    )
+
+
+def coach_attacks(candidates, limit):
+    """Prefer distinct routes, then fill extra slots with other verified strokes."""
+    distinct, repeats = [], []
+    strokes, routes, positions = set(), set(), set()
+    for shot in sorted(candidates, key=coach_attack_rank, reverse=True):
+        stroke = stroke_key(shot.route.angle, shot.speed, shot.spin)
+        if stroke in strokes:
+            continue
+        strokes.add(stroke)
+        target = attack_target(shot)
+        route = (route_type(shot), target, shot.result.pocketed[target])
+        cue_stop = next(
+            ((round(x, 2), round(y, 2)) for n, x, y in shot.result.layout if n == 0), None,
+        )
+        next_hits = shot.following.hits if shot.following else 0
+        position = (route, cue_stop, shot.hits, shot.win_hits, next_hits)
+        if position in positions:
+            continue
+        positions.add(position)
+        if route in routes:
+            repeats.append(shot)
+        else:
+            routes.add(route)
+            distinct.append(shot)
+    return (*distinct, *repeats)[:limit]
+
+
 def describe(shot):
     r, res = shot.route, shot.result
     next_line = None
@@ -395,7 +441,7 @@ def describe(shot):
             ] + [entry],
         )
     # A combination can accidentally pot the nine through a different pocket.
-    target = 9 if res.outcome in WINS else r.target
+    target = attack_target(shot)
     return dict(
         **res.replay(),
         angle=r.angle % 360,
@@ -411,9 +457,11 @@ def describe(shot):
     )
 
 
-def attack_analysis(layout: Layout):
+def attack_analysis(layout: Layout, *, collected: list[Shot] | None = None):
     candidates = list(attacking_shots(layout, SPINS))
     candidates.extend(special_shots(layout, SPINS, SPECIAL_ROUTE_LIMIT))
+    if collected is not None:
+        collected.extend(candidates)
     if not candidates:
         return dict(choices={}, same=False, candidates=0)
     greedy = max(candidates, key=lambda s: s.key)
@@ -616,11 +664,22 @@ def recommendation(choices, safety, steady_attack=None):
 
 
 @lru_cache(maxsize=48)
-def analyze(layout: Layout):
-    attacks = attack_analysis(layout)
+def analyzed_shots(layout: Layout):
+    candidates: list[Shot] = []
+    attacks = attack_analysis(layout, collected=candidates)
     safety = best_safety(layout)
-    return dict(
+    rules = dict(
         **attacks,
         safety=safety,
         recommended=recommendation(attacks["choices"], safety, attacks.get("steadyAttack")),
     )
+    # Keep a bounded set of results for replay and just the keys of the other strokes.
+    verified = frozenset(
+        stroke_key(shot.route.angle, shot.speed, shot.spin) for shot in candidates
+    )
+    return rules, coach_attacks(candidates, 6), verified
+
+
+def analyze(layout: Layout):
+    rules, _, _ = analyzed_shots(layout)
+    return rules

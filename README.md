@@ -2,7 +2,7 @@
 
 同样把 8 号送进上方中袋，母球停在哪里，才容易接上 9 号？CueMaster 是一个深度学习与人工智能课程项目。学生可以在网页上比较两种打法，照着教练的参数出杆，再只改力度或击点，观察下一杆发生什么变化。
 
-当前 Demo 由几何搜索选择候选打法，Pooltool 逐杆仿真，网页根据试打结果解释进攻与防守。课程后续计划在同一批候选打法上比较 Qwen、SFT 和 GRPO。核心仿真只需 CPU，无需模型权重、GPU 或 API 密钥。实物照片识别需要另装视觉依赖并配置分类器权重。
+当前 Demo 由几何搜索选择候选打法，Pooltool 逐杆仿真，网页根据试打结果解释进攻与防守。课程后续计划在同一批候选打法上比较 Qwen、SFT 和 GRPO。核心仿真只需 CPU，无需模型权重、GPU 或 API 密钥。实物照片识别需要另装视觉依赖并放置分类器权重。
 
 ![8 号接 9 号残局。教练选择高杆将 8 号送进上方中袋，球桌标出母球停点和下一杆打 9 号的路线](docs/images/position.webp)
 
@@ -92,6 +92,8 @@ Windows 在 PowerShell 中直接启动同一个服务。
 
 进入「摆球设置 → 8 号接 9 号」，切到「AI 选杆」。看完「为什么选这杆」后，可以追问走位、点击「换杆法试试」，或输入「把力度改成 1.55 米每秒试试」。试打结果可在球桌回放，正式练习仍由「击这一杆」推进。配置的服务会收到当前球形、候选、试打摘要和提交的近期对话。对话上下文在服务进程中最多保留 30 分钟，同一页面可回看已经显示的历史回复。
 
+AI 选杆先用 Pooltool 试打，最多把 6 杆已验证的攻球或防守交给模型选择。模型能看到本杆的三档成功次数和下一杆的试打结果。只有 1 档能进的攻球也可以入选，回放使用实际试进的出杆角度。模型不可用时，系统使用本地已验证的打法。
+
 ## 实物照片识别
 
 照片识别是可选模块。网页中的「摆球设置 → 图像识别」支持上传俯拍照片、按左上 → 右上 → 右下 → 左下顺序标定台面四角，并把识别出的母球和 1—9 号球导入摆球草稿。母球或 9 号球漏检时，界面会提示并保留对应的草稿位置。原位置与识别球重叠时，系统会将缺失的球临时放到空位。
@@ -104,25 +106,13 @@ Windows 在 PowerShell 中直接启动同一个服务。
 uv pip install --python .venv/bin/python -r requirements-vision.txt
 ```
 
-Windows 将解释器路径改为 `.venv\Scripts\python.exe`。该依赖组会安装仓库内的 `vision/` 包、OpenCV、PyTorch、TorchVision、Ultralytics 和评估工具；不使用照片识别时无需安装。
+Windows 将解释器路径改为 `.venv\Scripts\python.exe`。该依赖组会安装仓库内的 `vision/` 包、OpenCV、PyTorch、TorchVision、Ultralytics 和评估工具；不使用照片识别时无需安装。如果安装过程开始从源码编译 OpenCV，可加上 `--only-binary opencv-python`，让 uv 选择兼容的预编译包。
 
-### 2. 配置权重
+### 2. 放置权重
 
-先用实拍数据训练分类器，或使用小组已经验证过的权重。训练步骤见 [视觉模块说明](vision/README.md)。在启动服务的同一终端设置权重路径。
+从小组的实物球形 CNN 交付 ZIP 中提取 `CueMaster/vision/artifacts/classifier/classifier_best.pt`，放到本仓库的 `vision/artifacts/classifier/classifier_best.pt`。可对照模型卡中的 SHA-256 校验文件。该权重保存在本机的 Git 忽略目录。 [real-v2 模型卡](vision/MODEL_CARD.md)
 
-```bash
-export CUEMASTER_VISION_CLASSIFIER="$PWD/vision/artifacts/classifier/classifier_best.pt"
-# export CUEMASTER_VISION_DETECTOR="$PWD/vision/artifacts/detector/detector/weights/best.pt"
-```
-
-PowerShell 写法：
-
-```powershell
-$env:CUEMASTER_VISION_CLASSIFIER="$PWD\vision\artifacts\classifier\classifier_best.pt"
-# $env:CUEMASTER_VISION_DETECTOR="$PWD\vision\artifacts\detector\detector\weights\best.pt"
-```
-
-配置完成后按首次部署的方式启动服务。默认使用 Hough 圆检测，有 YOLO 权重时可以设置 `CUEMASTER_VISION_DETECTOR`。`CUEMASTER_VISION_CONFIG` 默认指向 `vision/configs/default.yaml`。模型在第一次识别请求时加载并缓存。识别请求缺少依赖或权重时，网页会显示具体的配置提示。
+按首次部署的方式启动服务。第一次识别请求会从仓库根目录解析默认权重路径，加载并缓存模型。使用其他分类器时，在启动服务的环境中将 `CUEMASTER_VISION_CLASSIFIER` 设为相应文件路径。默认使用 Hough 圆检测，有 YOLO 权重时可设置 `CUEMASTER_VISION_DETECTOR`。`CUEMASTER_VISION_CONFIG` 默认指向 `vision/configs/default.yaml`。缺少依赖、权重或配置时，网页会显示具体提示。
 
 ### 3. 使用与训练
 

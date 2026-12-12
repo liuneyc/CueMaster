@@ -355,13 +355,16 @@ def load_vision_recognizer() -> VisionRecognizer:
     """Load optional dependencies and model files once, on first request."""
 
     classifier_value = os.getenv("CUEMASTER_VISION_CLASSIFIER", "").strip()
-    if not classifier_value:
-        raise VisionUnavailable(
-            "尚未配置识别模型，请设置 CUEMASTER_VISION_CLASSIFIER"
-        )
-    classifier_path = Path(classifier_value).expanduser()
+    classifier_path = (
+        Path(classifier_value).expanduser()
+        if classifier_value
+        else ROOT / "vision" / "artifacts" / "classifier" / "classifier_best.pt"
+    )
     if not classifier_path.is_file():
-        raise VisionUnavailable(f"分类器权重不存在：{classifier_path}")
+        raise VisionUnavailable(
+            f"分类器权重不存在：{classifier_path}。"
+            "请放置模型权重或设置 CUEMASTER_VISION_CLASSIFIER 指向有效文件。"
+        )
 
     config_path = Path(
         os.getenv(

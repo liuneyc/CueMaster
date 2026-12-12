@@ -4,8 +4,10 @@ import io
 import json
 import os
 import struct
+import tempfile
 import unittest
 import zlib
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi import HTTPException
@@ -280,7 +282,7 @@ class VisionApiTests(unittest.TestCase):
         self.assertEqual(response["elapsedMs"], 12.5)
         self.assertIn("光线较暗", response["warnings"])
 
-    def test_missing_classifier_configuration_is_a_service_error(self):
+    def test_missing_default_classifier_is_a_service_error(self):
         from PIL import Image
 
         from backend.vision_api import load_vision_recognizer
@@ -298,11 +300,47 @@ class VisionApiTests(unittest.TestCase):
             "image": f"data:image/png;base64,{image}",
             "corners": [{"x": x, "y": y} for x, y in [(5, 5), (95, 5), (95, 45), (5, 45)]],
         }
-        with patch.dict(os.environ, clean_environment, clear=True):
-            status, response = _post_asgi(json.dumps(payload).encode())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                patch.dict(os.environ, clean_environment, clear=True),
+                patch("backend.vision_api.ROOT", root),
+            ):
+                status, response = _post_asgi(json.dumps(payload).encode())
 
         self.assertEqual(status, 503)
+        self.assertIn(
+            str(root / "vision" / "artifacts" / "classifier" / "classifier_best.pt"),
+            response["detail"],
+        )
         self.assertIn("CUEMASTER_VISION_CLASSIFIER", response["detail"])
+
+    def test_default_classifier_is_found_and_explicit_override_takes_precedence(self):
+        from backend.vision_api import VisionUnavailable, load_vision_recognizer
+
+        load_vision_recognizer.cache_clear()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            default = root / "vision" / "artifacts" / "classifier" / "classifier_best.pt"
+            default.parent.mkdir(parents=True)
+            default.touch()
+            clean_environment = {
+                key: value
+                for key, value in os.environ.items()
+                if not key.startswith("CUEMASTER_VISION_")
+            }
+            with (
+                patch.dict(os.environ, clean_environment, clear=True),
+                patch("backend.vision_api.ROOT", root),
+            ):
+                with self.assertRaisesRegex(VisionUnavailable, "视觉配置不存在"):
+                    load_vision_recognizer()
+
+                override = root / "custom.pt"
+                os.environ["CUEMASTER_VISION_CLASSIFIER"] = str(override)
+                with self.assertRaises(VisionUnavailable) as caught:
+                    load_vision_recognizer()
+                self.assertIn(str(override), str(caught.exception))
 
     def test_empty_recognition_does_not_clear_the_current_layout(self):
         from backend.vision_api import (

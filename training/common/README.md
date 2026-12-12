@@ -16,7 +16,7 @@
 1. **坐标系与规则**：完全复用第一组 `backend/physics.py` 的九球规则和 Pooltool 0.5.0 物理引擎（台面 `1.9812m × 0.9906m`，球半径 `0.028575m`，`id=0` 为母球，`id=1..9` 为目标球且必须包含 `0` 和 `9`）。
 2. **候选动作生成默认口径 (`coach_capped`)**：
    - 复用第一组 `backend/planner.py:route_tiers` 的几何路线分层，默认每杆取最多 **2 条路线 × 3 力度 × 3 杆法 = 最多 18 个候选动作**，并使用 `sha256(repr(layout))` 确定性打乱编号为 `C000`、`C001`…，确保编号不泄漏难度排序，同时保留每条路线完整的力度/杆法组合以支持母球走位规划。
-   - 如需与网页端 `backend/coach.py` 的 54 候选完全对齐，只需传 `mode="coach_full"`（无需改代码）。
+   - 传 `mode="coach_full"` 可使用 `backend/coach.py` 生成的最多 54 个几何候选。网页端 AI 选杆会先试打再提交候选。
 3. **统一输出协议**：
    - 模型标准输出：`{"action_id":"C003"}`
    - `parse_action_response` 同时兼容 `{"candidate_id":"C003"}`（方便后续无缝接入 `backend/coach.py`），绝不静默兜底伪造合法动作。

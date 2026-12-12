@@ -88,7 +88,8 @@ def exercise_vision_import(page, table, screenshots):
     page.route(
         route_url,
         lambda route: route.fulfill(
-            status=503, json={"detail": "尚未配置识别模型，请设置 CUEMASTER_VISION_CLASSIFIER"}
+            status=503,
+            json={"detail": "分类器权重不存在，请设置 CUEMASTER_VISION_CLASSIFIER"},
         ),
     )
     with page.expect_response(route_url) as unavailable:
@@ -98,7 +99,7 @@ def exercise_vision_import(page, table, screenshots):
     expected_corners = [(40, 20), (360, 20), (360, 180), (40, 180)]
     for point, (x, y) in zip(corners, expected_corners, strict=True):
         assert abs(point["x"] - x) <= 2 and abs(point["y"] - y) <= 2, corners
-    expect(dialog.get_by_role("alert")).to_contain_text("尚未配置识别模型")
+    expect(dialog.get_by_role("alert")).to_contain_text("分类器权重不存在")
     expect(dialog.locator(".setup-count")).to_contain_text("9 / 9")
     page.unroute(route_url)
 

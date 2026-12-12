@@ -2,6 +2,7 @@
 
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
+from functools import cache, lru_cache
 from hashlib import sha256
 import json
 from random import Random
@@ -21,8 +22,9 @@ from .physics import (
     Layout, Outcome, RailSide, serialize_layout,
 )
 from .planner import (
-    OFFSETS, SPEEDS, SPINS, WINS, analyze, describe, legal_rail_escape,
-    next_shot, one_rail_escape, route_tiers, score, trial,
+    OFFSETS, SPEEDS, SPINS, WINS, analyze, analyzed_shots, coach_attack_rank,
+    coach_attacks, describe, legal_rail_escape, next_shot, one_rail_escape,
+    position_ready, route_tiers, score, stroke_key, trial,
 )
 
 Strategy = Literal["ai", "auto", "greedy", "position", "safety", "combination", "bank"]
@@ -41,6 +43,8 @@ RAIL_WORDS: dict[str, RailSide] = {"左": "left", "右": "right", "上": "top", 
 RAIL_REQUEST = re.compile(r"([左右上下])(?:手边|侧|边|方)?的?(?:先(?:碰|走))?\s*(?:(?:一|1)\s*)?库")
 CONTEXT_TTL = 30 * 60
 CONTEXT_LIMIT = 128
+COACH_REPLY_TOKEN_LIMIT = 12_800
+SHOT_SELECTION_TIMEOUT = 60
 
 
 class ModelUnavailable(Exception):
@@ -242,23 +246,87 @@ def candidates_for(layout: Layout) -> dict:
     return {f"C{i:03}": action for i, action in enumerate(actions)}
 
 
-def select_action(model: CoachModel, layout: Layout, candidates: dict):
+@lru_cache(maxsize=48)
+def verified_coach_options(layout: Layout) -> tuple[dict, ...]:
+    rules, rule_attacks, verified = analyzed_shots(layout)
+    attacks = list(rule_attacks)
+    seen = set(verified)
+
+    @cache
+    def sample(angle, speed, spin):
+        return trial(layout, angle, speed, spin)
+
+    def rollout(_layout, angle, speed, spin):
+        return sample(*stroke_key(angle, speed, spin))
+
+    for route, speed, spin in candidates_for(layout).values():
+        key = stroke_key(route.angle, speed, spin)
+        if key in seen:
+            continue
+        nominal = score(layout, route, speed, spin, rollout=rollout)
+        options = [nominal] if nominal else []
+        if nominal is None:
+            for offset in OFFSETS:
+                if offset == 0:
+                    continue
+                angle, _, _ = stroke_key(route.angle + offset, speed, spin)
+                if (angle, speed, spin) not in seen:
+                    options.append(score(
+                        layout, replace(route, angle=angle), speed, spin, rollout=rollout
+                    ))
+        for shot in options:
+            if shot is None:
+                continue
+            if shot.result.outcome not in WINS:
+                shot.following = next_shot(shot.result.layout)
+            attacks.append(shot)
+            seen.add(stroke_key(shot.route.angle, shot.speed, shot.spin))
+
+    safety = rules["safety"]
+    safe = (
+        safety is not None and safety["outcome"] == Outcome.MISS
+        and safety["hits"] >= 2 and safety["opponentHits"] <= 1
+    )
+    finalists = sorted(
+        coach_attacks(attacks, 5 if safe else 6), key=coach_attack_rank, reverse=True,
+    )
+    ranked = [describe(shot) for shot in finalists]
+    if safe:
+        index = next(
+            (i for i, shot in enumerate(finalists) if not any(coach_attack_rank(shot)[:3])),
+            len(finalists),
+        )
+        ranked.insert(index, safety)
+    return tuple(ranked)
+
+
+def select_action(model: CoachModel, layout: Layout, candidates: dict[str, dict]):
     result = model.complete(
         "你是九球击球策略助手。坐标单位为米，x沿长边向右、y沿短边向下，角度从向右起顺时针。"
-        "0号是母球，必须先碰最小号目标球，合法进9获胜。选择兼顾进球稳定性和下一杆的打法。"
+        "0号是母球，必须先碰最小号目标球，合法进9获胜。候选均已在实际出杆角度试打。"
+        "hits 是原角度和左右各偏0.65度的三档成功次数，进攻数合法进球，防守数合法交杆。"
+        "1/3 的攻球可以选择，但角度容错较小。next.hits 是中央试打停球位置的下一杆成功次数，"
+        "防守的 opponentHits 是对手试出的最好回球的进球次数，越少越好。"
+        "优先考虑稳定赢球，综合比较本杆进球、下一杆走位和防守效果。"
         '仅输出JSON对象 {"candidate_id":"候选编号"}。',
         dict(
             rules="nine_ball",
             table=dict(length=LENGTH, width=WIDTH, radius=RADIUS, pockets=POCKETS),
             balls=serialize_layout(layout),
+            trials=len(OFFSETS),
             candidates=[
-                dict(first=route.first, target=route.target, pocket=route.pocket,
-                     angle=route.angle, speed=speed, tipX=0.0, tipY=spin,
-                     cut=round(route.cut, 4), travel=round(route.travel, 6), candidate_id=key)
-                for key, (route, speed, spin) in candidates.items()
+                dict(
+                    facts(shot),
+                    candidate_id=key,
+                    tipX=0.0,
+                    winHits=shot.get("winHits", 0),
+                    pocketed={number: POCKET_NAMES[pocket] for number, pocket in shot["pockets"].items()},
+                )
+                for key, shot in candidates.items()
             ],
         ),
-        200,
+        COACH_REPLY_TOKEN_LIMIT,
+        timeout=SHOT_SELECTION_TIMEOUT,
     )
     identifier = result.get("candidate_id")
     return candidates.get(identifier) if isinstance(identifier, str) else None
@@ -285,33 +353,41 @@ def coach_shot(layout: Layout, strategy: Strategy, analysis_lock, model: CoachMo
     selected = fallback = None
     applied = strategy
     source = "rule"
-    if strategy == "ai":
-        candidates = candidates_for(layout)
-        fallback = "当前球形没有可供 AI 选择的进攻路线。"
-        if candidates:
-            try:
-                action = select_action(model, layout, candidates)
-            except ModelUnavailable:
-                action = None
-                fallback = "AI 选杆暂时不可用。"
-            else:
-                fallback = "AI 返回的候选编号无效。"
-            if action:
-                with analysis_lock:
-                    checked = score(layout, *action)
-                    if checked and checked.hits >= 2:
-                        if checked.result.outcome not in WINS:
-                            checked.following = next_shot(checked.result.layout)
-                        selected = describe(checked)
-                if selected:
-                    source = "ai"
-                    fallback = None
-                else:
-                    fallback = "AI 选择的一杆未通过三档试打。"
     with analysis_lock:
         analysis = analyze(layout)
-    if selected is None:
-        if strategy in ("ai", "auto"):
+        options = verified_coach_options(layout) if strategy == "ai" else ()
+    if strategy == "ai":
+        if not options:
+            fallback = "当前球形没有通过试打的攻球或防守。"
+        elif len(options) == 1:
+            selected = options[0]
+            fallback = "当前只有这一杆通过试打。"
+        else:
+            candidates = {f"C{i:03}": shot for i, shot in enumerate(options)}
+            try:
+                selected = select_action(model, layout, candidates)
+            except ModelUnavailable as error:
+                if error.reason == "truncated":
+                    fallback = "模型在给出候选编号前达到了长度上限，可以重试。"
+                else:
+                    fallback = COACH_FAILURE_MESSAGES.get(error.reason, "AI 选杆暂时不可用。")
+            else:
+                if selected:
+                    source = "ai"
+                else:
+                    fallback = "AI 返回的候选编号无效。"
+            if selected is None:
+                selected = options[0]
+        if selected and source == "rule":
+            following = selected["next"]
+            if selected["pocket"] is None:
+                applied = "safety"
+            elif following and position_ready(selected["hits"], following["hits"]):
+                applied = "position"
+            else:
+                applied = "greedy"
+    else:
+        if strategy == "auto":
             applied = analysis["recommended"]
         selected = analysis["choices"].get(applied) or analysis.get(applied)
     if selected is None:
@@ -440,9 +516,6 @@ COACH_PROMPT = (
     "同一轮已有 verifiedComparison 时直接解读结果。只有收到试打结果才能说已经试过。"
     "如果学员同时提出多个改动或多库走位设想，先回答整个问题；只试了一个参数时，要说明其余条件还没验证。"
 )
-
-COACH_REPLY_TOKEN_LIMIT = 12_800
-
 
 def complete_coach_reply(model: CoachModel, payload: dict, history: list[dict[str, str]]) -> dict:
     try:

@@ -122,8 +122,8 @@ def generate_candidates(
         deterministically shuffling so `action_id` (`C000`, `C001`, ...) never
         encodes difficulty order.
     - ``coach_full``:
-        Exact alignment with `backend.coach.candidates_for(layout)` (up to 6
-        routes -> 54 shuffled candidates), used when testing full web-coach parity.
+        The geometric search inputs from `backend.coach.candidates_for(layout)`
+        (up to 6 routes -> 54 shuffled candidates).
     - ``planner_valid``:
         Pre-simulated pottable candidates from `backend.planner.attacking_shots`,
         capped at `max_candidates` and deterministically shuffled.

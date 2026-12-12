@@ -25,7 +25,7 @@ class TorchBallClassifier:
         checkpoint_path = Path(checkpoint)
         if not checkpoint_path.is_file():
             raise FileNotFoundError(f"classifier checkpoint not found: {checkpoint_path}")
-        payload = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+        payload = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         if tuple(payload.get("class_names", ())) != CLASS_NAMES:
             raise ValueError("checkpoint class_names do not match CueMaster schema")
         self.image_size = int(payload.get("image_size", image_size))

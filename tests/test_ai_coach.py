@@ -1,3 +1,4 @@
+from dataclasses import replace
 from io import BytesIO
 import json
 import unittest
@@ -10,9 +11,10 @@ from backend.app import (
 )
 from backend.coach import (
     Change, ChatRequest, CoachModel, ModelUnavailable, candidates_for, compare, get_context,
+    verified_coach_options,
 )
 from backend.physics import LENGTH, Outcome, serialize_layout, simulate
-from backend.planner import analyze, score
+from backend.planner import score, trial
 from test_practice import BLOCKED
 
 
@@ -24,22 +26,23 @@ class AICoachTests(unittest.TestCase):
         self.configuration.start()
         self.addCleanup(self.configuration.stop)
 
-    def choose(self, accepted=True):
-        def complete(_, payload, __):
+    def choose(self):
+        def complete(_, payload, max_tokens, *, timeout):
+            self.assertEqual(max_tokens, 12_800)
+            self.assertEqual(timeout, 60)
             self.assertEqual(payload["balls"], self.board.model_dump()["balls"])
             self.assertEqual(payload["rules"], "nine_ball")
-            self.assertLessEqual(len(payload["candidates"]), 54)
-            self.assertEqual(set(payload["candidates"][0]), {
-                "candidate_id", "first", "target", "pocket", "angle", "speed",
-                "tipX", "tipY", "cut", "travel",
-            })
-            actions = candidates_for(PRESET)
-            for candidate in payload["candidates"]:
-                action = actions[candidate["candidate_id"]]
-                checked = score(PRESET, *action)
-                if bool(checked and checked.hits >= 2) == accepted:
-                    return {"candidate_id": candidate["candidate_id"]}
-            self.fail("The lesson must contain both usable and unusable test candidates")
+            self.assertEqual(payload["trials"], 3)
+            candidates = payload["candidates"]
+            self.assertGreater(len(candidates), 1)
+            self.assertLessEqual(len(candidates), 6)
+            self.assertTrue(any(shot["hits"] == 1 for shot in candidates))
+            self.assertTrue(any(shot.get("opponentHits") == 0 for shot in candidates))
+            self.assertTrue(any(shot["next"] and shot["cueStop"] for shot in candidates))
+            for candidate in candidates:
+                self.assertNotIn("tracks", candidate)
+                self.assertGreaterEqual(candidate["hits"], 1)
+            return {"candidate_id": candidates[0]["candidate_id"]}
 
         self.model.complete.side_effect = complete
         response = select_coach_shot(self.board)
@@ -64,6 +67,10 @@ class AICoachTests(unittest.TestCase):
         shot = selected["shot"]
         self.assertGreaterEqual(shot["hits"], 2)
         self.assertEqual(shot["first"], 8)
+        self.assertEqual(
+            shot["tracks"],
+            simulate(PRESET, shot["angle"], shot["speed"], shot["spin"]).replay()["tracks"],
+        )
         context = get_context(selected["contextId"])
         self.assertEqual(context.layout, PRESET)
         self.assertIn("兼顾下一杆", context.alternatives)
@@ -105,20 +112,90 @@ class AICoachTests(unittest.TestCase):
         self.assertEqual(response["comparison"]["tipY"], shot["spin"])
         self.assertIn("strengthChange", self.model.complete.call_args.args[1]["verifiedComparison"])
 
-    def test_invalid_id_timeout_and_failed_trial_fall_back(self):
+    def test_invalid_id_and_model_failures_use_a_verified_fallback(self):
         self.model.complete.return_value = {"candidate_id": "invented"}
         invalid = select_coach_shot(self.board)
         self.assertIn("编号", invalid["fallback"])
 
-        self.model.complete.side_effect = ModelUnavailable
+        self.model.complete.side_effect = ModelUnavailable("timeout")
         timeout = select_coach_shot(self.board)
-        self.assertIn("暂时不可用", timeout["fallback"])
+        self.assertIn("超时", timeout["fallback"])
 
-        unverified = self.choose(accepted=False)
-        self.assertIn("未通过", unverified["fallback"])
-        for response in (invalid, timeout, unverified):
+        self.model.complete.side_effect = ModelUnavailable("truncated")
+        truncated = select_coach_shot(self.board)
+        self.assertIn("长度上限", truncated["fallback"])
+
+        for response in (invalid, timeout, truncated):
             self.assertEqual(response["source"], "rule")
-            self.assertEqual(response["strategy"], analyze(PRESET)["recommended"])
+            self.assertIs(response["shot"], verified_coach_options(PRESET)[0])
+
+    def test_empty_shortlist_has_no_shot_or_model_request(self):
+        with patch("backend.coach.verified_coach_options", return_value=()):
+            response = select_coach_shot(self.board)
+        self.assertIsNone(response["contextId"])
+        self.assertIsNone(response["shot"])
+        self.assertIn("没有通过试打", response["fallback"])
+        self.model.complete.assert_not_called()
+
+    def test_only_verified_safety_is_used_without_asking_the_model(self):
+        response = select_coach_shot(CoachBoard(balls=serialize_layout(BLOCKED)))
+        self.assertEqual(response["source"], "rule")
+        self.assertEqual(response["strategy"], "safety")
+        self.assertIn("只有这一杆", response["fallback"])
+        self.assertEqual(response["shot"]["outcome"], Outcome.MISS)
+        self.assertGreaterEqual(response["shot"]["hits"], 2)
+        self.assertLessEqual(response["shot"]["opponentHits"], 1)
+        self.model.complete.assert_not_called()
+
+    def test_repeated_selection_reuses_verified_trials_and_replay(self):
+        options = verified_coach_options(PRESET)
+        self.model.complete.return_value = {"candidate_id": "C001"}
+        with patch("backend.coach.score", side_effect=AssertionError("repeated trial")):
+            for _ in range(2):
+                response = select_coach_shot(self.board)
+                self.assertEqual(response["source"], "ai")
+                self.assertIs(response["shot"], options[1])
+
+    def test_successful_offset_is_recentered_and_sent_as_a_one_hit_option(self):
+        raw = {
+            key: action for key, action in candidates_for(PRESET).items()
+            if round(action[0].angle, 3) == 290.799 and action[2] == 0.5
+            and action[1] in (1.05, 1.55)
+        }
+        self.assertEqual(len(raw), 2)
+        for action in raw.values():
+            self.assertIsNone(score(PRESET, *action))
+
+        verified_coach_options.cache_clear()
+        self.addCleanup(verified_coach_options.cache_clear)
+        with (
+            patch("backend.coach.analyzed_shots", return_value=({"safety": None}, (), ())),
+            patch("backend.coach.candidates_for", return_value=raw),
+            patch("backend.coach.trial", wraps=trial) as rollouts,
+        ):
+            options = verified_coach_options(PRESET)
+        self.assertEqual(len(options), 2)
+        called = [call.args for call in rollouts.call_args_list]
+        self.assertEqual(len(called), len(set(called)))
+        checked = {speed: route for route, speed, _ in raw.values()}
+        for shot in options:
+            original = checked[shot["speed"]]
+            self.assertAlmostEqual(shot["angle"], original.angle - 0.65)
+            route = replace(original, angle=shot["angle"])
+            expected = score(PRESET, route, shot["speed"], shot["spin"])
+            self.assertEqual(shot["hits"], expected.hits)
+            self.assertEqual(shot["hits"], 1)
+            self.assertEqual(shot["tracks"], expected.result.replay()["tracks"])
+
+        def choose_offset(_, payload, max_tokens, *, timeout):
+            self.assertEqual([shot["hits"] for shot in payload["candidates"]], [1, 1])
+            self.assertEqual(payload["candidates"][0]["angle"], options[0]["angle"])
+            return {"candidate_id": "C000"}
+
+        self.model.complete.side_effect = choose_offset
+        response = select_coach_shot(self.board)
+        self.assertEqual(response["source"], "ai")
+        self.assertIs(response["shot"], options[0])
 
     def test_expiry_and_unavailable_explanation(self):
         selected = self.choose()
