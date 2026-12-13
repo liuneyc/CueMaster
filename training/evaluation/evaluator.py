@@ -580,6 +580,8 @@ def run_benchmark(
             if progress_callback is not None:
                 progress_callback(agent.name, idx, len(episodes), ep_res)
 
+        agent.release()
+
     # Include any pre-existing strategies from resumed checkpoints in stable order.
     for r in completed_rows:
         sname = str(r["strategy"])

@@ -1,0 +1,5 @@
+strategy,is_mock,episodes,single_shot_pot_rate,avg_consecutive_pots,clearance_rate,early_win_rate,nine_ball_win_rate,foul_rate,valid_output_rate,avg_decision_time_ms,avg_sim_time_ms,model_load_time_s,clearance_rate_2ball,win_rate_2ball,clearance_rate_3ball,win_rate_3ball,clearance_rate_4ball,win_rate_4ball,clearance_rate_5ball,win_rate_5ball
+greedy,0,38,0.909091,2.4211,0.578947,0.131579,0.710526,0.0,1.0,269.037,8.474,0.0,0.818182,0.909091,0.714286,0.857143,0.5,0.6,0.3,0.5
+base_qwen,0,38,0.388889,0.5526,0.026316,0.078947,0.105263,0.259259,1.0,975.391,15.932,7.6228,0.090909,0.181818,0.0,0.142857,0.0,0.0,0.0,0.1
+sft,0,38,0.435484,0.7105,0.052632,0.0,0.052632,0.048387,1.0,1283.146,9.986,2.6967,0.181818,0.181818,0.0,0.0,0.0,0.0,0.0,0.0
+grpo,0,38,0.435484,0.7105,0.052632,0.0,0.052632,0.048387,1.0,1278.712,9.855,2.1249,0.181818,0.181818,0.0,0.0,0.0,0.0,0.0,0.0

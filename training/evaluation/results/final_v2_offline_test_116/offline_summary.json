@@ -1,0 +1,41 @@
+{
+  "test_states": 116,
+  "strategies": [
+    {
+      "strategy": "base_qwen",
+      "states": 116,
+      "legal_output_rate": 0.025862,
+      "teacher_exact_match_rate": 0,
+      "single_shot_pot_rate": 0,
+      "single_shot_win_rate": 0,
+      "foul_rate": 0.008621,
+      "first_candidate_rate": 0,
+      "avg_latency_ms": 1027.38,
+      "load_time_s": 3.477
+    },
+    {
+      "strategy": "sft",
+      "states": 116,
+      "legal_output_rate": 1,
+      "teacher_exact_match_rate": 0.310345,
+      "single_shot_pot_rate": 0.603448,
+      "single_shot_win_rate": 0.189655,
+      "foul_rate": 0.051724,
+      "first_candidate_rate": 0.025862,
+      "avg_latency_ms": 1383.67,
+      "load_time_s": 2.197
+    },
+    {
+      "strategy": "grpo",
+      "states": 116,
+      "legal_output_rate": 1,
+      "teacher_exact_match_rate": 0.362069,
+      "single_shot_pot_rate": 0.663793,
+      "single_shot_win_rate": 0.181034,
+      "foul_rate": 0.060345,
+      "first_candidate_rate": 0.017241,
+      "avg_latency_ms": 1380.62,
+      "load_time_s": 1.954
+    }
+  ]
+}

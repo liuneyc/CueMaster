@@ -1,0 +1,272 @@
+{
+  "config": {
+    "candidate_mode": "coach_capped",
+    "max_routes": 2,
+    "max_candidates": 18,
+    "max_shots": 12,
+    "num_episodes": 38
+  },
+  "strategies": [
+    {
+      "strategy": "greedy",
+      "is_mock": false,
+      "episodes": 38,
+      "single_shot_pot_rate": 0.909091,
+      "avg_consecutive_pots": 2.4211,
+      "clearance_rate": 0.578947,
+      "early_win_rate": 0.131579,
+      "nine_ball_win_rate": 0.710526,
+      "foul_rate": 0.0,
+      "valid_output_rate": 1.0,
+      "avg_decision_time_ms": 269.037,
+      "avg_sim_time_ms": 8.474,
+      "model_load_time_s": 0.0,
+      "total_decisions": 99,
+      "total_shots_executed": 99,
+      "termination_counts": {
+        "clear": 22,
+        "miss": 9,
+        "no_candidates": 2,
+        "early": 5
+      },
+      "by_ball_count": {
+        "2": {
+          "episodes": 11,
+          "clearance_rate": 0.818182,
+          "early_win_rate": 0.090909,
+          "nine_ball_win_rate": 0.909091,
+          "avg_consecutive_pots": 1.7273,
+          "single_shot_pot_rate": 0.95,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "3": {
+          "episodes": 7,
+          "clearance_rate": 0.714286,
+          "early_win_rate": 0.142857,
+          "nine_ball_win_rate": 0.857143,
+          "avg_consecutive_pots": 2.5714,
+          "single_shot_pot_rate": 0.947368,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "4": {
+          "episodes": 10,
+          "clearance_rate": 0.5,
+          "early_win_rate": 0.1,
+          "nine_ball_win_rate": 0.6,
+          "avg_consecutive_pots": 2.9,
+          "single_shot_pot_rate": 0.935484,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "5": {
+          "episodes": 10,
+          "clearance_rate": 0.3,
+          "early_win_rate": 0.2,
+          "nine_ball_win_rate": 0.5,
+          "avg_consecutive_pots": 2.6,
+          "single_shot_pot_rate": 0.827586,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        }
+      }
+    },
+    {
+      "strategy": "base_qwen",
+      "is_mock": false,
+      "episodes": 38,
+      "single_shot_pot_rate": 0.388889,
+      "avg_consecutive_pots": 0.5526,
+      "clearance_rate": 0.026316,
+      "early_win_rate": 0.078947,
+      "nine_ball_win_rate": 0.105263,
+      "foul_rate": 0.259259,
+      "valid_output_rate": 1.0,
+      "avg_decision_time_ms": 975.391,
+      "avg_sim_time_ms": 15.932,
+      "model_load_time_s": 7.6228,
+      "total_decisions": 54,
+      "total_shots_executed": 54,
+      "termination_counts": {
+        "miss": 19,
+        "foul": 14,
+        "no_candidates": 1,
+        "early": 3,
+        "clear": 1
+      },
+      "by_ball_count": {
+        "2": {
+          "episodes": 11,
+          "clearance_rate": 0.090909,
+          "early_win_rate": 0.090909,
+          "nine_ball_win_rate": 0.181818,
+          "avg_consecutive_pots": 0.5455,
+          "single_shot_pot_rate": 0.4,
+          "foul_rate": 0.466667,
+          "valid_output_rate": 1.0
+        },
+        "3": {
+          "episodes": 7,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.142857,
+          "nine_ball_win_rate": 0.142857,
+          "avg_consecutive_pots": 0.8571,
+          "single_shot_pot_rate": 0.5,
+          "foul_rate": 0.083333,
+          "valid_output_rate": 1.0
+        },
+        "4": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 0.6,
+          "single_shot_pot_rate": 0.4,
+          "foul_rate": 0.2,
+          "valid_output_rate": 1.0
+        },
+        "5": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.1,
+          "nine_ball_win_rate": 0.1,
+          "avg_consecutive_pots": 0.3,
+          "single_shot_pot_rate": 0.25,
+          "foul_rate": 0.25,
+          "valid_output_rate": 1.0
+        }
+      }
+    },
+    {
+      "strategy": "sft",
+      "is_mock": false,
+      "episodes": 38,
+      "single_shot_pot_rate": 0.435484,
+      "avg_consecutive_pots": 0.7105,
+      "clearance_rate": 0.052632,
+      "early_win_rate": 0.0,
+      "nine_ball_win_rate": 0.052632,
+      "foul_rate": 0.048387,
+      "valid_output_rate": 1.0,
+      "avg_decision_time_ms": 1283.146,
+      "avg_sim_time_ms": 9.986,
+      "model_load_time_s": 2.6967,
+      "total_decisions": 62,
+      "total_shots_executed": 62,
+      "termination_counts": {
+        "miss": 32,
+        "no_candidates": 1,
+        "foul": 3,
+        "clear": 2
+      },
+      "by_ball_count": {
+        "2": {
+          "episodes": 11,
+          "clearance_rate": 0.181818,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.181818,
+          "avg_consecutive_pots": 0.5455,
+          "single_shot_pot_rate": 0.4,
+          "foul_rate": 0.133333,
+          "valid_output_rate": 1.0
+        },
+        "3": {
+          "episodes": 7,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 0.5714,
+          "single_shot_pot_rate": 0.363636,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "4": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 1.0,
+          "single_shot_pot_rate": 0.526316,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "5": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 0.7,
+          "single_shot_pot_rate": 0.411765,
+          "foul_rate": 0.058824,
+          "valid_output_rate": 1.0
+        }
+      }
+    },
+    {
+      "strategy": "grpo",
+      "is_mock": false,
+      "episodes": 38,
+      "single_shot_pot_rate": 0.435484,
+      "avg_consecutive_pots": 0.7105,
+      "clearance_rate": 0.052632,
+      "early_win_rate": 0.0,
+      "nine_ball_win_rate": 0.052632,
+      "foul_rate": 0.048387,
+      "valid_output_rate": 1.0,
+      "avg_decision_time_ms": 1278.712,
+      "avg_sim_time_ms": 9.855,
+      "model_load_time_s": 2.1249,
+      "total_decisions": 62,
+      "total_shots_executed": 62,
+      "termination_counts": {
+        "miss": 32,
+        "no_candidates": 1,
+        "foul": 3,
+        "clear": 2
+      },
+      "by_ball_count": {
+        "2": {
+          "episodes": 11,
+          "clearance_rate": 0.181818,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.181818,
+          "avg_consecutive_pots": 0.5455,
+          "single_shot_pot_rate": 0.4,
+          "foul_rate": 0.133333,
+          "valid_output_rate": 1.0
+        },
+        "3": {
+          "episodes": 7,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 0.5714,
+          "single_shot_pot_rate": 0.363636,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "4": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 1.2,
+          "single_shot_pot_rate": 0.571429,
+          "foul_rate": 0.0,
+          "valid_output_rate": 1.0
+        },
+        "5": {
+          "episodes": 10,
+          "clearance_rate": 0.0,
+          "early_win_rate": 0.0,
+          "nine_ball_win_rate": 0.0,
+          "avg_consecutive_pots": 0.5,
+          "single_shot_pot_rate": 0.333333,
+          "foul_rate": 0.066667,
+          "valid_output_rate": 1.0
+        }
+      }
+    }
+  ]
+}

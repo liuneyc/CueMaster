@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+import gc
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,10 @@ class BaseAgent(ABC):
     def warmup(self) -> float:
         """Optional explicit model loading hook; returns load time in seconds."""
         return self.load_time_s
+
+    def release(self) -> None:
+        """Optional hook to free GPU/CPU memory after finishing this strategy."""
+        return None
 
     def select_action(
         self,
@@ -286,9 +291,13 @@ class QwenAgentBase(BaseAgent):
                 "Install them in your GPU training/inference environment, or use backend='openai_api'."
             ) from exc
 
-        dtype: Any = "auto"
+        dtype: Any
         if self.config.torch_dtype != "auto":
-            dtype = getattr(torch, self.config.torch_dtype, "auto")
+            dtype = getattr(torch, self.config.torch_dtype, torch.float16)
+        elif torch.cuda.is_available():
+            dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        else:
+            dtype = torch.float32
 
         revision = self.config.model_revision
         if revision is None and self.config.adapter_path:
@@ -310,12 +319,14 @@ class QwenAgentBase(BaseAgent):
         if self._tokenizer.pad_token_id is None and self._tokenizer.eos_token_id is not None:
             self._tokenizer.pad_token_id = self._tokenizer.eos_token_id
 
+        use_device_map = self.config.device_map not in ("auto", "cuda", "cpu", None, "")
         model_kwargs: dict[str, Any] = {
             "torch_dtype": dtype,
-            "device_map": self.config.device_map,
             "trust_remote_code": self.config.trust_remote_code,
         }
-        if revision:
+        if use_device_map:
+            model_kwargs["device_map"] = self.config.device_map
+        if revision and not Path(self.config.model_name_or_path).exists():
             model_kwargs["revision"] = revision
         base_model = AutoModelForCausalLM.from_pretrained(
             self.config.model_name_or_path,
@@ -336,11 +347,37 @@ class QwenAgentBase(BaseAgent):
                 )
             base_model = PeftModel.from_pretrained(base_model, str(adapter_dir))
 
+        if not use_device_map:
+            target_device = (
+                self.config.device_map
+                if self.config.device_map in ("cuda", "cpu")
+                else ("cuda" if torch.cuda.is_available() else "cpu")
+            )
+            base_model = base_model.to(target_device)
+
         base_model.eval()
         self._model = base_model
         self._loaded = True
         self.load_time_s = perf_counter() - start
         return self.load_time_s
+
+    def release(self) -> None:
+        """Unload local HF/PEFT model and clear CUDA cache between strategies."""
+        if self._model is not None:
+            del self._model
+            self._model = None
+        if self._tokenizer is not None:
+            del self._tokenizer
+            self._tokenizer = None
+        self._loaded = False
+        gc.collect()
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except ImportError:
+            pass
 
     def _generate_hf(self, messages: list[dict[str, str]]) -> str:
         import torch
