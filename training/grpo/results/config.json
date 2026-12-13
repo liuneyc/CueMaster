@@ -1,0 +1,54 @@
+{
+  "data": "data",
+  "sft_adapter": "sft_adapter",
+  "base_model": "/tmp/cuemaster-base",
+  "output": "/mnt/CueMaster_GRPO_Run/outputs/grpo_continue_20261213_1706",
+  "validate_only": false,
+  "max_steps": 150,
+  "learning_rate": 3e-06,
+  "num_generations": 4,
+  "gradient_accumulation": 4,
+  "temperature": 1.0,
+  "max_prompt_length": 4096,
+  "max_completion_length": 32,
+  "max_hours": 0.6,
+  "seed": 43,
+  "eval_only": false,
+  "evaluation_adapter": null,
+  "initial_adapter": "/mnt/CueMaster_GRPO_Run/outputs/grpo_20261213_080701/grpo_adapter",
+  "initial_sha256": "06d225ef9bfd58e303c7d21565faad65994736236f8bb7e58f124c0a58cfa4ed",
+  "base_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "sft_sha256": "cd4291d4fdd04d6dcd2901fa7485cc43b7f607a1af49d0700190a26979928f01",
+  "world_size": 4,
+  "reward": "unchanged cuemaster-data-v2 simulation return; invalid=-3",
+  "beta": 0.0,
+  "prompt_max_tokens": 2450,
+  "data_report": {
+    "train": {
+      "states": 877,
+      "episodes": 299,
+      "flat_rewards": 0,
+      "mean_reward_spread": 2.1893226167806916,
+      "candidate_count_min": 6,
+      "candidate_count_max": 24
+    },
+    "validation": {
+      "states": 113,
+      "episodes": 38,
+      "flat_rewards": 0,
+      "mean_reward_spread": 2.2204108761061945,
+      "candidate_count_min": 6,
+      "candidate_count_max": 24
+    }
+  },
+  "gpu": "NVIDIA RTX A2000 12GB",
+  "packages": {
+    "torch": "2.6.0",
+    "trl": "0.19.1",
+    "transformers": "4.52.4",
+    "peft": "0.15.2",
+    "datasets": "3.6.0",
+    "accelerate": "1.7.0"
+  }
+}

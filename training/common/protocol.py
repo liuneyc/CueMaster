@@ -293,25 +293,42 @@ def save_jsonl(path: str | Path, records: Iterable[Mapping[str, Any]], *, append
             handle.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def _extract_balls_from_record(rec: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Extract ball coordinates from v1 records or cuemaster-data-v2 chat records."""
+    if "balls" in rec:
+        return normalize_balls(rec["balls"])
+    for key in ("messages", "prompt"):
+        msgs = rec.get(key)
+        if isinstance(msgs, list):
+            for msg in msgs:
+                if isinstance(msg, Mapping) and msg.get("role") == "user":
+                    content = msg.get("content", "")
+                    if isinstance(content, str):
+                        payload = json.loads(content)
+                        if isinstance(payload, Mapping) and "balls" in payload:
+                            return normalize_balls(payload["balls"])
+    raise ValueError("Record missing 'balls' (and no user JSON payload with 'balls' found).")
+
+
 def load_test_episodes(path: str | Path) -> list[EpisodeSpec]:
-    """Load unique initial test episodes from either Xue Wenqi's test.jsonl or an EpisodeSpec JSONL.
+    """Load unique initial test episodes from v1 test.jsonl, cuemaster-data-v2 test.jsonl, or EpisodeSpec JSONL.
 
     If a test.jsonl contains multiple states per episode_id (e.g., expanded rollout states),
-    only the first state (smallest step_index, or first appearance in file) per episode_id
+    only the first state (smallest step_index/step, or first appearance in file) per episode_id
     is kept as the initial board state.
     """
     raw_records = load_jsonl(path)
     by_episode: dict[str, tuple[int, int, dict[str, Any]]] = {}
     for order, rec in enumerate(raw_records):
         ep_id = str(rec.get("episode_id") or rec.get("state_id") or f"ep_{order:06d}")
-        step_idx = int(rec.get("step_index", 0))
+        step_idx = int(rec.get("step_index", rec.get("step", 0)))
         prev = by_episode.get(ep_id)
         if prev is None or (step_idx, order) < (prev[0], prev[1]):
             by_episode[ep_id] = (step_idx, order, rec)
 
     episodes: list[EpisodeSpec] = []
     for ep_id, (_, _, rec) in sorted(by_episode.items(), key=lambda kv: kv[1][1]):
-        balls = normalize_balls(rec["balls"])
+        balls = _extract_balls_from_record(rec)
         errs = validate_balls(balls)
         if errs:
             raise ValueError(f"Invalid test episode {ep_id!r}: {'; '.join(errs)}")

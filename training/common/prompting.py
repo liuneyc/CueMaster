@@ -11,10 +11,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
-from typing import Any, Collection, Mapping, Sequence
+from typing import Any, Collection, Literal, Mapping, Sequence
 
 from .physics_adapter import table_metadata
 from .protocol import LEAKAGE_FIELDS, normalize_balls, normalize_candidate
+
+PromptStyle = Literal["v1", "v2"]
 
 SYSTEM_PROMPT = (
     "你是九球台球教练与击球策略模型。"
@@ -22,6 +24,13 @@ SYSTEM_PROMPT = (
     "0号是母球，必须先合法接触台面上号码最小的目标球；合法将所有目标球清台获胜，提前合法进9号也可获胜。"
     "请综合考虑本杆进球稳定性、母球走位与后续连续清台收益，从给定候选动作中选择最佳的一杆。"
     '严格只输出一个JSON对象，格式为 {"action_id":"候选编号"}，不要输出任何额外解释或Markdown标记。'
+)
+
+# Exact system prompt used to train Su Guo's SFT and Wu Bo's GRPO adapters on cuemaster-data-v2.
+SYSTEM_PROMPT_V2 = (
+    "你是九球策略选择助手。坐标以米为单位，x向右、y向下，角度以向右为0度、顺时针增加。"
+    "0号为母球，必须先碰最小号目标球；合法进9获胜，母球落袋或先碰错球犯规。"
+    '比较候选动作，兼顾本杆稳定性和后续连续进球。只输出JSON：{"candidate_id":"候选编号"}。'
 )
 
 # Explicit allowlist of candidate fields exposed to the LLM (no outcome/label fields ever).
@@ -55,12 +64,31 @@ def sanitize_balls_for_prompt(balls: Sequence[Mapping[str, Any]]) -> list[dict[s
     ]
 
 
-def sanitize_candidates_for_prompt(candidates: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def sanitize_candidates_for_prompt(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    prompt_style: PromptStyle = "v1",
+) -> list[dict[str, Any]]:
     """Return clean candidate actions with strict allowlist (guarantees zero label leakage)."""
     sanitized: list[dict[str, Any]] = []
     for raw in candidates:
         norm = normalize_candidate(raw)
-        clean = {k: norm[k] for k in PROMPT_CANDIDATE_KEYS if k in norm}
+        if prompt_style == "v2":
+            clean: dict[str, Any] = {
+                "kind": str(raw.get("kind", "attack")),
+                "first": norm["first"],
+                "target": norm["target"],
+                "pocket": norm["pocket"] or None,
+                "angle": norm["angle"],
+                "speed": norm["speed"],
+                "tipX": norm["tipX"],
+                "tipY": norm["tipY"],
+                "cut": norm.get("cut"),
+                "travel": norm.get("travel"),
+                "candidate_id": norm["action_id"],
+            }
+        else:
+            clean = {k: norm[k] for k in PROMPT_CANDIDATE_KEYS if k in norm}
         # Double-check invariant against accidental leakage.
         assert not LEAKAGE_FIELDS.intersection(clean.keys())
         sanitized.append(clean)
@@ -72,8 +100,25 @@ def build_user_payload(
     candidates: Sequence[Mapping[str, Any]],
     *,
     include_table_info: bool = True,
+    prompt_style: PromptStyle = "v1",
 ) -> dict[str, Any]:
     """Construct the structured JSON payload placed in the user message."""
+    if prompt_style == "v2":
+        meta = table_metadata()
+        return {
+            "schema": "cuemaster-data-v2",
+            "rules": "nine_ball",
+            "objective": "continue_potting_then_win",
+            "table": {
+                "length": meta["length"],
+                "width": meta["width"],
+                "radius": meta["radius"],
+                "pockets": meta["pockets"],
+            },
+            "balls": sanitize_balls_for_prompt(balls),
+            "candidates": sanitize_candidates_for_prompt(candidates, prompt_style="v2"),
+        }
+
     clean_balls = sanitize_balls_for_prompt(balls)
     lowest_ball = min((b["id"] for b in clean_balls if b["id"] != 0), default=None)
     payload: dict[str, Any] = {
@@ -81,7 +126,7 @@ def build_user_payload(
         "lowest_ball": lowest_ball,
         "remaining_object_balls": sum(1 for b in clean_balls if b["id"] != 0),
         "balls": clean_balls,
-        "candidates": sanitize_candidates_for_prompt(candidates),
+        "candidates": sanitize_candidates_for_prompt(candidates, prompt_style="v1"),
     }
     if include_table_info:
         meta = table_metadata()
@@ -99,13 +144,20 @@ def build_messages(
     candidates: Sequence[Mapping[str, Any]],
     *,
     include_table_info: bool = True,
-    system_prompt: str = SYSTEM_PROMPT,
+    system_prompt: str | None = None,
+    prompt_style: PromptStyle = "v1",
 ) -> list[dict[str, str]]:
     """Build standard Qwen / TRL chat messages: [system, user]."""
-    payload = build_user_payload(balls, candidates, include_table_info=include_table_info)
+    sys_text = system_prompt or (SYSTEM_PROMPT_V2 if prompt_style == "v2" else SYSTEM_PROMPT)
+    payload = build_user_payload(
+        balls,
+        candidates,
+        include_table_info=include_table_info,
+        prompt_style=prompt_style,
+    )
     user_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     return [
-        {"role": "system", "content": system_prompt},
+        {"role": "system", "content": sys_text},
         {"role": "user", "content": user_text},
     ]
 

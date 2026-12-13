@@ -1,0 +1,33 @@
+{
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "training_mode": "lora",
+  "train_file": "data/prepared/train.jsonl",
+  "validation_file": "data/prepared/validation.jsonl",
+  "train_samples_used": 870,
+  "validation_samples_used": 111,
+  "completion_only_loss": true,
+  "max_length": 4096,
+  "model_dtype_on_cpu": null,
+  "trainable_parameters": 18464768,
+  "total_parameters": 1562179072,
+  "trainable_percent": 1.181988,
+  "environment": {
+    "python": "3.12.4",
+    "platform": "Linux-5.10.0-20-amd64-x86_64-with-glibc2.35",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6",
+    "trl": "1.18.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "datasets": "5.0.1",
+    "cuda_available": true,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3090",
+      "total_memory_gb": 23.56,
+      "bf16_supported": true
+    },
+    "cpu_threads": 14
+  },
+  "output_dir": "training/sft/artifacts/sft_adapter"
+}

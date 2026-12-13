@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "Ball": {
+      "properties": {
+        "id": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Id",
+          "type": "integer"
+        },
+        "x": {
+          "maximum": 2.009775,
+          "minimum": -0.028575,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1.019175,
+          "minimum": -0.028575,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y"
+      ],
+      "title": "Ball",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "balls": {
+      "items": {
+        "$ref": "#/$defs/Ball"
+      },
+      "maxItems": 10,
+      "minItems": 2,
+      "title": "Balls",
+      "type": "array"
+    },
+    "practiceBreak": {
+      "default": false,
+      "title": "Practicebreak",
+      "type": "boolean"
+    },
+    "angle": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Angle",
+      "type": "number"
+    },
+    "speed": {
+      "maximum": 7,
+      "minimum": 0.05,
+      "title": "Speed",
+      "type": "number"
+    },
+    "tipX": {
+      "maximum": 0.75,
+      "minimum": -0.75,
+      "title": "Tipx",
+      "type": "number"
+    },
+    "tipY": {
+      "maximum": 0.75,
+      "minimum": -0.75,
+      "title": "Tipy",
+      "type": "number"
+    }
+  },
+  "required": [
+    "balls",
+    "angle",
+    "speed",
+    "tipX",
+    "tipY"
+  ],
+  "title": "Stroke",
+  "type": "object"
+}

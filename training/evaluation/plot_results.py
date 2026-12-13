@@ -190,7 +190,7 @@ def _extract_series(log_obj: Any, value_keys: Sequence[str]) -> tuple[list[float
         val = next((item[k] for k in value_keys if k in item and item[k] is not None), None)
         if val is None:
             continue
-        step = item.get("step", item.get("global_step", idx))
+        step = item.get("step", item.get("global_step", item.get("call", idx)))
         xs.append(float(step))
         ys.append(float(val))
     return xs, ys

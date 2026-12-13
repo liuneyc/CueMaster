@@ -1,0 +1,10 @@
+# Large LoRA weights & tokenizer binaries stay local (distribute via zip / cloud drive / GitHub Releases).
+# Metadata, configs, checksums, training logs, validation metrics, and figures remain tracked in git.
+*.safetensors
+*.bin
+*.pt
+*.pth
+tokenizer.json
+vocab.json
+merges.txt
+remote_training_console.log

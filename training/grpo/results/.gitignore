@@ -1,0 +1,10 @@
+# Large LoRA weights, tokenizer binaries, and raw per-sample reward dumps stay local.
+# Configs, prompt template, checksums, selection summaries, reward logs, and validation metrics remain tracked.
+*.safetensors
+*.bin
+*.pt
+*.pth
+tokenizer.json
+vocab.json
+merges.txt
+reward_samples.jsonl

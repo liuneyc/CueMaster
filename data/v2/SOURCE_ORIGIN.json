@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/liuneyc/CueMaster",
+  "revision": "3e3f5a17372c3654f28e02c9b3c1801789a76ab9",
+  "git_blob_sha1": {
+    "backend/physics.py": "cac463c65a4724c0c160b511edcf56d053b84eea",
+    "backend/planner.py": "ac2b60c599c3edbd01c0bd81c06bdea8c581ef99",
+    "backend/engine_config.py": "fe13fd60cddc8a89b162f8da65d4f5a1723c4165",
+    "backend/app.py": "a0f1994f3265bc4a53fefd1e4b12384a93c00024",
+    "backend/vision_api.py": "9ed890ed21582dfeca8d389a7df72959a0a4b01e",
+    "requirements.txt": "cbbe4849ca79c72e9bfed5d4fbad71df5862194b"
+  },
+  "checked_date": "2026-12-11",
+  "upstream_files_modified": false
+}

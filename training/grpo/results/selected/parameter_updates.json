@@ -1,0 +1,7 @@
+{
+  "compared_against": "previous_grpo100",
+  "parameter_tensors": 392,
+  "changed_tensors": 392,
+  "finite": true,
+  "sha256": "ec2c7cf27932023bc8b89bf87d7a88c46623cab72ca21010094e83e02047c172"
+}

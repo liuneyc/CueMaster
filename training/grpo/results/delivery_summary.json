@@ -1,0 +1,37 @@
+{
+  "sft": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.5422681445427728,
+    "tied_best_match_rate": 0.39823008849557523,
+    "mean_regret": 0.680679604719764
+  },
+  "previous_grpo": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.5836722743362831,
+    "tied_best_match_rate": 0.4247787610619469,
+    "mean_regret": 0.6392754749262537
+  },
+  "selected_grpo": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.6348415958702064,
+    "tied_best_match_rate": 0.45132743362831856,
+    "mean_regret": 0.5881061533923304
+  },
+  "selected_additional_steps": 50,
+  "cumulative_optimizer_steps": 150,
+  "verification": {
+    "predictions_match": true,
+    "states": 113,
+    "sha256": "ec2c7cf27932023bc8b89bf87d7a88c46623cab72ca21010094e83e02047c172"
+  },
+  "selection_rule": "Require no decline in legal rate, tied-best accuracy or mean reward; maximize tied-best accuracy then mean reward; earliest on tie. Validation selection only; test untouched.",
+  "original_sft_111_teacher_hits": {
+    "sft_remeasured": 33,
+    "grpo100": 34,
+    "selected": 37
+  },
+  "validation_used_for_checkpoint_selection": true
+}
