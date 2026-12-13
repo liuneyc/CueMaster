@@ -1,0 +1,221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CueMaster",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/table": {
+      "get": {
+        "summary": "Table",
+        "operationId": "table_api_table_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shoot": {
+      "post": {
+        "summary": "Shoot",
+        "operationId": "shoot_api_shoot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Stroke"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Ball": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "maximum": 9.0,
+            "minimum": 0.0,
+            "title": "Id"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 2.009775,
+            "minimum": -0.028575,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.019175,
+            "minimum": -0.028575,
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y"
+        ],
+        "title": "Ball"
+      },
+      "Board": {
+        "properties": {
+          "balls": {
+            "items": {
+              "$ref": "#/components/schemas/Ball"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Balls"
+          },
+          "practiceBreak": {
+            "type": "boolean",
+            "title": "Practicebreak",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "balls"
+        ],
+        "title": "Board"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Stroke": {
+        "properties": {
+          "balls": {
+            "items": {
+              "$ref": "#/components/schemas/Ball"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Balls"
+          },
+          "practiceBreak": {
+            "type": "boolean",
+            "title": "Practicebreak",
+            "default": false
+          },
+          "angle": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Angle"
+          },
+          "speed": {
+            "type": "number",
+            "maximum": 7.0,
+            "minimum": 0.05,
+            "title": "Speed"
+          },
+          "tipX": {
+            "type": "number",
+            "maximum": 0.75,
+            "minimum": -0.75,
+            "title": "Tipx"
+          },
+          "tipY": {
+            "type": "number",
+            "maximum": 0.75,
+            "minimum": -0.75,
+            "title": "Tipy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balls",
+          "angle",
+          "speed",
+          "tipX",
+          "tipY"
+        ],
+        "title": "Stroke"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

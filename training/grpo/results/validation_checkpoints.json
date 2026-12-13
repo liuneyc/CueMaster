@@ -1,0 +1,46 @@
+[
+  {
+    "step": 0,
+    "summary": {
+      "states": 113,
+      "legal_output_rate": 1,
+      "mean_simulated_return": 0.5836722743362831,
+      "tied_best_match_rate": 0.4247787610619469,
+      "mean_regret": 0.6392754749262537
+    },
+    "path": "/mnt/CueMaster_GRPO_Run/outputs/grpo_20261213_080701/grpo_adapter"
+  },
+  {
+    "step": 50,
+    "summary": {
+      "states": 113,
+      "legal_output_rate": 1,
+      "mean_simulated_return": 0.6348415958702064,
+      "tied_best_match_rate": 0.45132743362831856,
+      "mean_regret": 0.5881061533923304
+    },
+    "path": "/mnt/CueMaster_GRPO_Run/outputs/grpo_continue_20261213_1706/validated_step_50"
+  },
+  {
+    "step": 100,
+    "summary": {
+      "states": 113,
+      "legal_output_rate": 1,
+      "mean_simulated_return": 0.6348415958702064,
+      "tied_best_match_rate": 0.45132743362831856,
+      "mean_regret": 0.5881061533923304
+    },
+    "path": "/mnt/CueMaster_GRPO_Run/outputs/grpo_continue_20261213_1706/validated_step_100"
+  },
+  {
+    "step": 150,
+    "summary": {
+      "states": 113,
+      "legal_output_rate": 1,
+      "mean_simulated_return": 0.616074634218289,
+      "tied_best_match_rate": 0.45132743362831856,
+      "mean_regret": 0.6068731150442478
+    },
+    "path": "/mnt/CueMaster_GRPO_Run/outputs/grpo_continue_20261213_1706/validated_step_150"
+  }
+]

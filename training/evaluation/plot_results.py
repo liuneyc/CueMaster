@@ -83,9 +83,9 @@ def plot_clearance_comparison(strategies: Sequence[Mapping[str, Any]], out_path:
     ax.set_title("CueMaster 策略对比：清台成功率与九球获胜率")
     ax.set_xticks(x)
     ax.set_xticklabels(names)
-    ax.set_ylim(0, max(105.0, max(clear_vals + win_vals, default=0.0) + 12.0))
+    ax.set_ylim(0, max(116.0, max(clear_vals + win_vals, default=0.0) + 20.0))
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend()
+    ax.legend(loc="upper center", ncol=2, frameon=True)
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
@@ -190,7 +190,7 @@ def _extract_series(log_obj: Any, value_keys: Sequence[str]) -> tuple[list[float
         val = next((item[k] for k in value_keys if k in item and item[k] is not None), None)
         if val is None:
             continue
-        step = item.get("step", item.get("global_step", idx))
+        step = item.get("step", item.get("global_step", item.get("call", idx)))
         xs.append(float(step))
         ys.append(float(val))
     return xs, ys

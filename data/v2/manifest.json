@@ -1,0 +1,119 @@
+{
+  "config": {
+    "schema": "cuemaster-data-v2",
+    "revision": "3e3f5a17372c3654f28e02c9b3c1801789a76ab9",
+    "roots": 400,
+    "seed": 20261211,
+    "horizon": 5,
+    "api_url": "",
+    "layouts_sha256": null,
+    "code_sha256": {
+      "core.py": "619b77f52d2e45338e3d7e7c3931ccf7077332ee9c33f63cb3377e51fb5b657b",
+      "generate.py": "4a3ac0f30bf6c913119bcdbdcbb3a648fedce3b0dfab407542bb9a42064b7bc0",
+      "search.py": "385d633d8f454fada8513b123d5550b236fd8b405de583652c91eec9a70b1659"
+    }
+  },
+  "source": "https://github.com/liuneyc/CueMaster",
+  "pooltool": "0.5.0",
+  "statistics": {
+    "episodes": 400,
+    "decision_states": 1132,
+    "candidate_actions": 22857,
+    "simulation_calls": 101260,
+    "episode_wins": 318,
+    "full_clears": 304,
+    "episode_terminal_counts": {
+      "clear": 304,
+      "foul": 25,
+      "miss": 57,
+      "early": 14
+    },
+    "initial_object_counts": {
+      "2": 100,
+      "3": 100,
+      "4": 100,
+      "5": 100
+    },
+    "rollout_terminal_counts": {
+      "miss": 11426,
+      "clear": 5399,
+      "foul": 5587,
+      "early": 445
+    },
+    "simulation_error_trials": 0,
+    "candidate_nominal_fouls": 5369,
+    "horizon_truncated_candidates": 0,
+    "selected_attack_or_recovery": {
+      "attack": 929,
+      "recovery": 203
+    },
+    "splits": {
+      "train": {
+        "sft": 870,
+        "grpo": 877,
+        "episodes": 320,
+        "states": 898
+      },
+      "validation": {
+        "sft": 111,
+        "grpo": 113,
+        "episodes": 40,
+        "states": 115
+      },
+      "test": {
+        "sft": 116,
+        "grpo": 117,
+        "episodes": 40,
+        "states": 119
+      }
+    }
+  },
+  "reward": {
+    "discount": 0.95,
+    "angle_offsets": [
+      -0.65,
+      0.0,
+      0.65
+    ],
+    "formula": ".8*nominal_discounted_return + .2*mean_immediate",
+    "pot_per_ball": 0.2,
+    "win_bonus": 1.0,
+    "clear_bonus": 1.2,
+    "miss": -0.05,
+    "foul": -1.0,
+    "simulation_error": -1.25,
+    "invalid_completion": -3.0
+  },
+  "search": {
+    "method": "finite-action rollout policy improvement",
+    "root_route_limit": 2,
+    "root_attack_grid": "3 speeds x 3 vertical spins per route",
+    "recovery_limit": 6,
+    "continuation": "at each future state, try 2 routes x 3 speeds, centre ball; choose best immediate reward, then geometric ease",
+    "perturbation_future": "continuation rolled out from nominal end state only; perturbations test immediate reward",
+    "global_optimality_claimed": false
+  },
+  "split_policy": "episode grouping before state export; exact 80/10/10 roots stratified for random generation; no repeated states",
+  "limitations": [
+    "Finite root route/grid and greedy continuation; labels are search-best, not global optima",
+    "Offline GRPO scores a selected candidate under a fixed continuation policy; not online multi-turn GRPO",
+    "Nine-ball early-nine victory is distinct from full clearance",
+    "Legal miss ends this single-player turn; no opponent or full-match safety value",
+    "No real photo data or human-expert labeling claimed"
+  ],
+  "sha256": {
+    "sft/train.jsonl": "ade7e0043fe4d65cd82b2cfcc5dc6edb0615436325e9693e5ea6846744a7800b",
+    "grpo/train.jsonl": "c01b9dea46a0f35ed9026eee76bf3a419a1f67bd9936d8a1a7e3b5930ca40a3b",
+    "episodes/train.jsonl": "1e9d68caf8b84b8e458f32e6eeca86bca47a09deb19c9dfba11b38b2d9dede05",
+    "states/train.jsonl": "20fdf9b16cf2f94b587322641f6c41d30e1723ab19df83f94fe7de78a7b73210",
+    "sft/validation.jsonl": "b80dfdea83586bf291e1d10819f4c41ef5abe6f955205995b01a04c9fd0b6178",
+    "grpo/validation.jsonl": "221239c3c4f174b3d28b8e1f3659e8b4fca5732e28c991b5f87b7a39c75eacca",
+    "episodes/validation.jsonl": "8707a66fe1f1dc142663a0b1c8d8399505a1254c03d69f8bf8fc4c87173ff1f0",
+    "states/validation.jsonl": "052569ac68dd3ac574b48717157482073ea257d8115e4831db2929b812814118",
+    "sft/test.jsonl": "dd4a0aa7bb0d4a9fd2d4a5f9d6636d66d3ea2ffba957921fed77d915e593212e",
+    "grpo/test.jsonl": "ae0eb9cbc16d656556311e9603466326e83897ea1fdd2a1cc2a4da84afcdee28",
+    "episodes/test.jsonl": "eada6734816a96f1284489ac0e9669eb2f30fb0e793018223d1c4668a5818b92",
+    "states/test.jsonl": "16611c9a8b34d82d6b0927d62f43447430de4363c8228073f870a74666f421b3",
+    "reward_lookup.jsonl": "a24a269b420bc912c85494c27d965f6c7ae1b148c79e5111390ddba35308a825"
+  }
+}

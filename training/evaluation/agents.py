@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+import gc
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,7 @@ from urllib.request import Request, urlopen
 from backend.physics import LENGTH, Outcome
 from backend.planner import OFFSETS, WINS, trial
 from training.common.physics_adapter import balls_to_layout
-from training.common.prompting import ParseResult, build_messages, parse_action_response
+from training.common.prompting import ParseResult, PromptStyle, build_messages, parse_action_response
 from training.common.protocol import normalize_candidate
 
 InferenceBackend = Literal["hf", "openai_api"]
@@ -56,6 +57,10 @@ class BaseAgent(ABC):
     def warmup(self) -> float:
         """Optional explicit model loading hook; returns load time in seconds."""
         return self.load_time_s
+
+    def release(self) -> None:
+        """Optional hook to free GPU/CPU memory after finishing this strategy."""
+        return None
 
     def select_action(
         self,
@@ -215,7 +220,9 @@ class QwenInferenceConfig:
 
     backend: InferenceBackend = "hf"
     model_name_or_path: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    model_revision: str | None = None
     adapter_path: str | None = None
+    prompt_style: PromptStyle = "v1"
     # OpenAI-compatible HTTP backend settings (e.g., vLLM / DashScope / Ollama)
     api_base_url: str | None = None
     api_key: str | None = None
@@ -284,26 +291,46 @@ class QwenAgentBase(BaseAgent):
                 "Install them in your GPU training/inference environment, or use backend='openai_api'."
             ) from exc
 
-        dtype: Any = "auto"
+        dtype: Any
         if self.config.torch_dtype != "auto":
-            dtype = getattr(torch, self.config.torch_dtype, "auto")
+            dtype = getattr(torch, self.config.torch_dtype, torch.float16)
+        elif torch.cuda.is_available():
+            dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        else:
+            dtype = torch.float32
+
+        revision = self.config.model_revision
+        if revision is None and self.config.adapter_path:
+            adapter_cfg = Path(self.config.adapter_path) / "adapter_config.json"
+            if adapter_cfg.exists():
+                try:
+                    revision = json.loads(adapter_cfg.read_text(encoding="utf-8")).get("revision")
+                except (OSError, ValueError):
+                    revision = None
 
         tokenizer_source = self.config.model_name_or_path
         if self.config.adapter_path and (Path(self.config.adapter_path) / "tokenizer_config.json").exists():
             tokenizer_source = self.config.adapter_path
 
-        self._tokenizer = AutoTokenizer.from_pretrained(
-            tokenizer_source,
-            trust_remote_code=self.config.trust_remote_code,
-        )
+        tok_kwargs: dict[str, Any] = {"trust_remote_code": self.config.trust_remote_code}
+        if tokenizer_source == self.config.model_name_or_path and revision:
+            tok_kwargs["revision"] = revision
+        self._tokenizer = AutoTokenizer.from_pretrained(tokenizer_source, **tok_kwargs)
         if self._tokenizer.pad_token_id is None and self._tokenizer.eos_token_id is not None:
             self._tokenizer.pad_token_id = self._tokenizer.eos_token_id
 
+        use_device_map = self.config.device_map not in ("auto", "cuda", "cpu", None, "")
+        model_kwargs: dict[str, Any] = {
+            "torch_dtype": dtype,
+            "trust_remote_code": self.config.trust_remote_code,
+        }
+        if use_device_map:
+            model_kwargs["device_map"] = self.config.device_map
+        if revision and not Path(self.config.model_name_or_path).exists():
+            model_kwargs["revision"] = revision
         base_model = AutoModelForCausalLM.from_pretrained(
             self.config.model_name_or_path,
-            torch_dtype=dtype,
-            device_map=self.config.device_map,
-            trust_remote_code=self.config.trust_remote_code,
+            **model_kwargs,
         )
 
         if self.config.adapter_path:
@@ -320,11 +347,37 @@ class QwenAgentBase(BaseAgent):
                 )
             base_model = PeftModel.from_pretrained(base_model, str(adapter_dir))
 
+        if not use_device_map:
+            target_device = (
+                self.config.device_map
+                if self.config.device_map in ("cuda", "cpu")
+                else ("cuda" if torch.cuda.is_available() else "cpu")
+            )
+            base_model = base_model.to(target_device)
+
         base_model.eval()
         self._model = base_model
         self._loaded = True
         self.load_time_s = perf_counter() - start
         return self.load_time_s
+
+    def release(self) -> None:
+        """Unload local HF/PEFT model and clear CUDA cache between strategies."""
+        if self._model is not None:
+            del self._model
+            self._model = None
+        if self._tokenizer is not None:
+            del self._tokenizer
+            self._tokenizer = None
+        self._loaded = False
+        gc.collect()
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except ImportError:
+            pass
 
     def _generate_hf(self, messages: list[dict[str, str]]) -> str:
         import torch
@@ -412,6 +465,7 @@ class QwenAgentBase(BaseAgent):
             balls,
             candidates,
             include_table_info=self.config.include_table_info,
+            prompt_style=self.config.prompt_style,
         )
 
         start = perf_counter()
@@ -558,6 +612,8 @@ def create_agent(
     *,
     backend: InferenceBackend = "hf",
     base_model: str = "Qwen/Qwen2.5-1.5B-Instruct",
+    model_revision: str | None = None,
+    prompt_style: PromptStyle = "v1",
     sft_adapter: str | None = None,
     sft_model: str | None = None,
     grpo_adapter: str | None = None,
@@ -582,6 +638,8 @@ def create_agent(
 
     common_cfg = dict(
         backend=backend,
+        model_revision=model_revision,
+        prompt_style=prompt_style,
         api_base_url=api_base_url,
         api_key=api_key,
         api_key_env=api_key_env,

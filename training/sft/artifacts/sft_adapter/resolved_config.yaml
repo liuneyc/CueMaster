@@ -1,0 +1,48 @@
+model:
+  name_or_path: Qwen/Qwen2.5-1.5B-Instruct
+  revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+  trust_remote_code: false
+  use_qlora: false
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+data:
+  train_file: data/prepared/train.jsonl
+  validation_file: data/prepared/validation.jsonl
+  max_samples: null
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  bias: none
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+training:
+  learning_rate: 0.0001
+  num_train_epochs: 3
+  max_steps: -1
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.05
+  logging_steps: 1
+  eval_strategy: epoch
+  eval_steps: null
+  save_strategy: epoch
+  save_steps: 100
+  save_total_limit: 2
+  max_length: 4096
+  gradient_checkpointing: true
+  precision: auto
+  optim: null
+  seed: 42
+runtime:
+  output_dir: training/sft/artifacts/sft_adapter
+  dataloader_num_workers: 0
+  disable_tqdm: false
+  cpu_threads: 14

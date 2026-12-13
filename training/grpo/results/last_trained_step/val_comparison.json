@@ -1,0 +1,23 @@
+{
+  "initial_grpo": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.5836722743362831,
+    "tied_best_match_rate": 0.4247787610619469,
+    "mean_regret": 0.6392754749262537
+  },
+  "grpo": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.616074634218289,
+    "tied_best_match_rate": 0.45132743362831856,
+    "mean_regret": 0.6068731150442478
+  },
+  "delta": {
+    "legal_output_rate": 0,
+    "mean_simulated_return": 0.032402359882005904,
+    "tied_best_match_rate": 0.026548672566371667,
+    "mean_regret": -0.032402359882005904
+  },
+  "seconds": 1628.6429239213467
+}

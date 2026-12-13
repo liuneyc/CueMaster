@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": [
+    "candidate_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^C\\d{3}$"
+    }
+  }
+}

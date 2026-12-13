@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "required": [
+    "length",
+    "width",
+    "radius",
+    "pockets",
+    "engine"
+  ],
+  "properties": {
+    "length": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "width": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "radius": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "pockets": {
+      "type": "object",
+      "minProperties": 6,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "engine": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

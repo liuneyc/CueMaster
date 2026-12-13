@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "episodes": 400,
+  "states": 1132,
+  "splits": {
+    "train": {
+      "episodes": 320,
+      "states": 898,
+      "sft": 870,
+      "grpo": 877
+    },
+    "validation": {
+      "episodes": 40,
+      "states": 115,
+      "sft": 111,
+      "grpo": 113
+    },
+    "test": {
+      "episodes": 40,
+      "states": 119,
+      "sft": 116,
+      "grpo": 117
+    }
+  },
+  "duplicate_states": 0,
+  "episode_split_leakage": 0,
+  "model_prompt_contains_returns": false,
+  "all_candidate_return_arithmetic_checked": true,
+  "all_reward_lookup_entries_checked": true,
+  "all_selected_actions_replayed": true,
+  "alternative_states_all_candidates_replayed": 40,
+  "fresh_simulations": 7153,
+  "hashes_verified": true,
+  "replay_note": "all selected actions at three offsets and their continuation paths; all alternatives only in sampled states",
+  "initial_object_counts": {
+    "2": 100,
+    "3": 100,
+    "4": 100,
+    "5": 100
+  }
+}

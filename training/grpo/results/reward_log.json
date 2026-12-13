@@ -1,0 +1,1352 @@
+[
+  {
+    "call": 0,
+    "samples": 16,
+    "mean_reward": 0.8837283333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0815213569333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 1,
+    "samples": 16,
+    "mean_reward": 0.5465416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.14077760416666665,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 2,
+    "samples": 16,
+    "mean_reward": 0.41923915624999997,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07815375720230597,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 3,
+    "samples": 16,
+    "mean_reward": 0.1983333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.03708611111111111,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 4,
+    "samples": 16,
+    "mean_reward": 1.1018316666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10889999999999998,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 5,
+    "samples": 16,
+    "mean_reward": 0.8933316666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.38626354166666665,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 6,
+    "samples": 16,
+    "mean_reward": 0.6842416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09377727083333331,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 7,
+    "samples": 16,
+    "mean_reward": 0.8252483333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2911873783333333,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 8,
+    "samples": 16,
+    "mean_reward": 0.7858999999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1910050133333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 9,
+    "samples": 16,
+    "mean_reward": 0.7054329166666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.30912438791874997,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 10,
+    "samples": 16,
+    "mean_reward": 0.8367083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0955272986111111,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 11,
+    "samples": 16,
+    "mean_reward": 0.6539467135416667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2183774589813354,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 12,
+    "samples": 16,
+    "mean_reward": 0.8256083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.06947930083333334,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 13,
+    "samples": 16,
+    "mean_reward": 1.2046,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08167499999999998,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 14,
+    "samples": 16,
+    "mean_reward": 0.1765,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07370416666666667,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 15,
+    "samples": 16,
+    "mean_reward": 0.6066666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 16,
+    "samples": 16,
+    "mean_reward": 0.030958333333333324,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3912290763888889,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 17,
+    "samples": 16,
+    "mean_reward": 0.31262499999999993,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.27743935416666665,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 18,
+    "samples": 16,
+    "mean_reward": 0.4309702083333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.12186445168671875,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 19,
+    "samples": 16,
+    "mean_reward": 0.5079366666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.24339069243333328,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 20,
+    "samples": 16,
+    "mean_reward": 0.7243749999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.5977651041666666,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.3125
+  },
+  {
+    "call": 21,
+    "samples": 16,
+    "mean_reward": 0.2228583333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3266827425,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 22,
+    "samples": 16,
+    "mean_reward": -0.28187500000000004,
+    "legal_output_rate": 0.9375,
+    "mean_group_variance": 0.3850769097222222,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 23,
+    "samples": 16,
+    "mean_reward": 0.12894166666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.17544295083333333,
+    "nonflat_group_rate": 1,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 24,
+    "samples": 16,
+    "mean_reward": 0.3472916666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08220190972222222,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 25,
+    "samples": 16,
+    "mean_reward": 0.9498145833333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07710830880208333,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 26,
+    "samples": 16,
+    "mean_reward": 0.40008166666666656,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.5807180833333333,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 27,
+    "samples": 16,
+    "mean_reward": -0.008558333333333334,
+    "legal_output_rate": 0.9375,
+    "mean_group_variance": 0.5199430619444444,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 28,
+    "samples": 16,
+    "mean_reward": 0.9576108333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07913914090277777,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 29,
+    "samples": 16,
+    "mean_reward": 1.0338083333333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3316533675,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 30,
+    "samples": 16,
+    "mean_reward": 0.612625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3301135208333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 31,
+    "samples": 16,
+    "mean_reward": 0.2518833333333333,
+    "legal_output_rate": 0.9375,
+    "mean_group_variance": 0.8199877216666667,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 32,
+    "samples": 16,
+    "mean_reward": 0.6038166666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.12992416166666662,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.25
+  },
+  {
+    "call": 33,
+    "samples": 16,
+    "mean_reward": 0.4052083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.5427654513888889,
+    "nonflat_group_rate": 1,
+    "duplicate_answer_ratio": 0.3125
+  },
+  {
+    "call": 34,
+    "samples": 16,
+    "mean_reward": 0.4343333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.03547326388888889,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 35,
+    "samples": 16,
+    "mean_reward": -0.03514697916666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.14044646673207464,
+    "nonflat_group_rate": 1,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 36,
+    "samples": 16,
+    "mean_reward": 1.1697333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08267777777777777,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 37,
+    "samples": 16,
+    "mean_reward": 0.62817375,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.33275162139375,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 38,
+    "samples": 16,
+    "mean_reward": 0.426625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.03177552083333334,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 39,
+    "samples": 16,
+    "mean_reward": 0.7676166666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10250669444444446,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 40,
+    "samples": 16,
+    "mean_reward": 0.624575,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.14353835416666666,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 41,
+    "samples": 16,
+    "mean_reward": 0.4530416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.22018752083333334,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 42,
+    "samples": 16,
+    "mean_reward": 0.6690666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07813622166666664,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 43,
+    "samples": 16,
+    "mean_reward": -0.08191666666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.04236736111111112,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 44,
+    "samples": 16,
+    "mean_reward": 0.7386679166666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3454721510270833,
+    "nonflat_group_rate": 1,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 45,
+    "samples": 16,
+    "mean_reward": 0.7419916666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10475433588749997,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 46,
+    "samples": 16,
+    "mean_reward": 0.38094999999999996,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.23812443055555554,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 47,
+    "samples": 16,
+    "mean_reward": 0.48020624999999995,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.13609664088541665,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 48,
+    "samples": 16,
+    "mean_reward": 0.5992258958333333,
+    "legal_output_rate": 0.9375,
+    "mean_group_variance": 1.0985210938820884,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 49,
+    "samples": 16,
+    "mean_reward": 0.9340472916666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08915617188559026,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 50,
+    "samples": 16,
+    "mean_reward": 0.5992,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 51,
+    "samples": 16,
+    "mean_reward": 0.7847833333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.05640625,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 52,
+    "samples": 16,
+    "mean_reward": 1.1648749999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08511002083333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 53,
+    "samples": 16,
+    "mean_reward": 1.2743166666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 1.736111111111099e-05,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 54,
+    "samples": 16,
+    "mean_reward": 0.23316666666666663,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1518002638888889,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 55,
+    "samples": 16,
+    "mean_reward": -0.29915,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.05885052083333335,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 56,
+    "samples": 16,
+    "mean_reward": -0.10108333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07382454166666666,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 57,
+    "samples": 16,
+    "mean_reward": 1.0048316666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.298116,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 58,
+    "samples": 16,
+    "mean_reward": 0.9510733333333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2950025242999999,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 59,
+    "samples": 16,
+    "mean_reward": 0.80489375,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07710830880208333,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 60,
+    "samples": 16,
+    "mean_reward": 1.05722625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 61,
+    "samples": 16,
+    "mean_reward": 1.05064125,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10201156333541664,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 62,
+    "samples": 16,
+    "mean_reward": 0.2934887395833333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.20402923764883374,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.25
+  },
+  {
+    "call": 63,
+    "samples": 16,
+    "mean_reward": 1.2482158333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.003847989224999998,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 64,
+    "samples": 16,
+    "mean_reward": 0.8894624999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.06893799645833333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 65,
+    "samples": 16,
+    "mean_reward": 0.3468333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.254934375,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 66,
+    "samples": 16,
+    "mean_reward": 0.41745833333333326,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07925052083333332,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 67,
+    "samples": 16,
+    "mean_reward": 0.29442812499999993,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.21737708874461803,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 68,
+    "samples": 16,
+    "mean_reward": 0.7006929166666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.75
+  },
+  {
+    "call": 69,
+    "samples": 16,
+    "mean_reward": 0.3120048958333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.194287032877908,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 70,
+    "samples": 16,
+    "mean_reward": 0.04704166666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2991788878819444,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 71,
+    "samples": 16,
+    "mean_reward": 0.5102891875,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.5275346881695885,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.25
+  },
+  {
+    "call": 72,
+    "samples": 16,
+    "mean_reward": 0.9709845833333334,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07688002083333333,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 73,
+    "samples": 16,
+    "mean_reward": 1.0669520833333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3212746062520833,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 74,
+    "samples": 16,
+    "mean_reward": 0.22104083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.19348573055833332,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.3125
+  },
+  {
+    "call": 75,
+    "samples": 16,
+    "mean_reward": 0.6907074999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2285082375027777,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 76,
+    "samples": 16,
+    "mean_reward": 0.9408416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.21494334416666663,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 77,
+    "samples": 16,
+    "mean_reward": 0.6642191666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.14328479340277778,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 78,
+    "samples": 16,
+    "mean_reward": 0.700665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.41752255555555556,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 79,
+    "samples": 16,
+    "mean_reward": 0.9850737499999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.16851626666874997,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 80,
+    "samples": 16,
+    "mean_reward": -0.4041666666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.11400416666666667,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.25
+  },
+  {
+    "call": 81,
+    "samples": 16,
+    "mean_reward": 0.6579816666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09431476333333334,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.375
+  },
+  {
+    "call": 82,
+    "samples": 16,
+    "mean_reward": 0.2872916666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.15228952083333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 83,
+    "samples": 16,
+    "mean_reward": 0.32172837499999996,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.16520708962056246,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 84,
+    "samples": 16,
+    "mean_reward": 1.11660625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1625919257270833,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 85,
+    "samples": 16,
+    "mean_reward": 0.49549999999999994,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07489199999999999,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 86,
+    "samples": 16,
+    "mean_reward": 0.3671416666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.40377814972222226,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 87,
+    "samples": 16,
+    "mean_reward": 1.1703916666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08097445083333334,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 88,
+    "samples": 16,
+    "mean_reward": 0.41,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1758485972222222,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 89,
+    "samples": 16,
+    "mean_reward": 0.53625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07889408333333334,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 90,
+    "samples": 16,
+    "mean_reward": 0.9971,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.16609280499999998,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 91,
+    "samples": 16,
+    "mean_reward": 0.6337499999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.023320083333333342,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 92,
+    "samples": 16,
+    "mean_reward": 1.1365617083333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.12027010064834023,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 93,
+    "samples": 16,
+    "mean_reward": 1.1999470937499999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.11533723766377123,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 94,
+    "samples": 16,
+    "mean_reward": 0.4197416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07543588194444445,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 95,
+    "samples": 16,
+    "mean_reward": 0.7926666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.20279999999999998,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 96,
+    "samples": 16,
+    "mean_reward": 0.9767999999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09491084666666666,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 97,
+    "samples": 16,
+    "mean_reward": 0.5051666666666665,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 98,
+    "samples": 16,
+    "mean_reward": 0.6976879166666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.00256449421875,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 99,
+    "samples": 16,
+    "mean_reward": 0.06448156249999998,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3291218898917969,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 100,
+    "samples": 16,
+    "mean_reward": 0.7078316666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.20616126388888886,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 101,
+    "samples": 16,
+    "mean_reward": 0.17762499999999998,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08468502083333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 102,
+    "samples": 16,
+    "mean_reward": 1.127125,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08521613194444447,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 103,
+    "samples": 16,
+    "mean_reward": 0.46105479166666663,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.3574080741612847,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 104,
+    "samples": 16,
+    "mean_reward": 0.7225999999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.32539201333333334,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 105,
+    "samples": 16,
+    "mean_reward": 0.012141666666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0015834444444444448,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 106,
+    "samples": 16,
+    "mean_reward": 0.41161483333333326,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10517885666358331,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 107,
+    "samples": 16,
+    "mean_reward": 1.18075,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09023402777777777,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 108,
+    "samples": 16,
+    "mean_reward": 0.7539166666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09870069444444443,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 109,
+    "samples": 16,
+    "mean_reward": 0.48355833333333326,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.06276327083333334,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 110,
+    "samples": 16,
+    "mean_reward": 0.10425,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.05711320833333332,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 111,
+    "samples": 16,
+    "mean_reward": 0.5999916666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07688002083333333,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 112,
+    "samples": 16,
+    "mean_reward": 0.9380666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.75
+  },
+  {
+    "call": 113,
+    "samples": 16,
+    "mean_reward": 0.7276912499999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.02069216666666667,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 114,
+    "samples": 16,
+    "mean_reward": 0.8571666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.75
+  },
+  {
+    "call": 115,
+    "samples": 16,
+    "mean_reward": 0.8480233333333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.22745286750000002,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 116,
+    "samples": 16,
+    "mean_reward": 0.8666916666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08921278416666666,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 117,
+    "samples": 16,
+    "mean_reward": 0.839065,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1670994161111111,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 118,
+    "samples": 16,
+    "mean_reward": 1.15115,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08919976333333332,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 119,
+    "samples": 16,
+    "mean_reward": 0.4530416041666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07402552083333332,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 120,
+    "samples": 16,
+    "mean_reward": 1.0271241666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.29018579805833333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 121,
+    "samples": 16,
+    "mean_reward": 0.6348666666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08167499999999998,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 122,
+    "samples": 16,
+    "mean_reward": 1.006875,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07688002083333334,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 123,
+    "samples": 16,
+    "mean_reward": 0.04912499999999996,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.00018802083333333412,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 124,
+    "samples": 16,
+    "mean_reward": 0.8169833333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.22366717,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 125,
+    "samples": 16,
+    "mean_reward": 0.7270416666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10230052083333332,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 126,
+    "samples": 16,
+    "mean_reward": -0.030516666666666678,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09034427722222221,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 127,
+    "samples": 16,
+    "mean_reward": 1.0105083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.06777805083333331,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 128,
+    "samples": 16,
+    "mean_reward": 0.5245916666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2894133675,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 129,
+    "samples": 16,
+    "mean_reward": 0.5437833333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.09900069444444443,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 130,
+    "samples": 16,
+    "mean_reward": 0.5950416666666667,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.2276222152777778,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 131,
+    "samples": 16,
+    "mean_reward": 0.30018333333333325,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08919976333333332,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 132,
+    "samples": 16,
+    "mean_reward": 0.8364999999999999,
+    "legal_output_rate": 0.9375,
+    "mean_group_variance": 1.0970802638888888,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 133,
+    "samples": 16,
+    "mean_reward": 0.2320833333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.04874704166666667,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 134,
+    "samples": 16,
+    "mean_reward": 0.4016083333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.27757978416666673,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 135,
+    "samples": 16,
+    "mean_reward": 0.92865,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.00025069444444444455,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 136,
+    "samples": 16,
+    "mean_reward": 0.5032583333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.24324802194444445,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.4375
+  },
+  {
+    "call": 137,
+    "samples": 16,
+    "mean_reward": 0.3469999999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.084672,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 138,
+    "samples": 16,
+    "mean_reward": 0.7855,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.20750700000000002,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 139,
+    "samples": 16,
+    "mean_reward": 0.6468316666666666,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 140,
+    "samples": 16,
+    "mean_reward": 0.5448333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 141,
+    "samples": 16,
+    "mean_reward": 1.0313583333333334,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.08878270083333333,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 142,
+    "samples": 16,
+    "mean_reward": 0.4153942708333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.11176089833138018,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 143,
+    "samples": 16,
+    "mean_reward": 1.2786133333333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.07403854166666665,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 144,
+    "samples": 16,
+    "mean_reward": 0.8993333333333333,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.0,
+    "nonflat_group_rate": 0,
+    "duplicate_answer_ratio": 0.6875
+  },
+  {
+    "call": 145,
+    "samples": 16,
+    "mean_reward": 0.502830625,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1663106455265625,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 146,
+    "samples": 16,
+    "mean_reward": 0.7552300208333332,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.14860915493778298,
+    "nonflat_group_rate": 0.75,
+    "duplicate_answer_ratio": 0.5
+  },
+  {
+    "call": 147,
+    "samples": 16,
+    "mean_reward": 0.4382499999999999,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.10713054166666666,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.5625
+  },
+  {
+    "call": 148,
+    "samples": 16,
+    "mean_reward": 0.46049166666666663,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.1312296875,
+    "nonflat_group_rate": 0.25,
+    "duplicate_answer_ratio": 0.625
+  },
+  {
+    "call": 149,
+    "samples": 16,
+    "mean_reward": 0.34703333333333336,
+    "legal_output_rate": 1,
+    "mean_group_variance": 0.20222419333333336,
+    "nonflat_group_rate": 0.5,
+    "duplicate_answer_ratio": 0.625
+  }
+]

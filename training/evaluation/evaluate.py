@@ -116,6 +116,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Base Qwen HuggingFace repo/path or OpenAI API model name.",
     )
     parser.add_argument(
+        "--model-revision",
+        default=None,
+        help="Pinned HuggingFace model revision (e.g. 989aa7980e4cf806f80c7fef2b1adb7bc71aa306).",
+    )
+    parser.add_argument(
+        "--prompt-style",
+        choices=["v1", "v2"],
+        default="v2",
+        help="Prompt schema style: 'v2' matches trained SFT/GRPO cuemaster-data-v2 adapters (default: v2).",
+    )
+    parser.add_argument(
         "--sft-adapter",
         default=None,
         help="Path to SFT LoRA adapter directory (from Su Guo).",
@@ -184,6 +195,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             strategy,
             backend=args.qwen_backend,
             base_model=args.base_model,
+            model_revision=args.model_revision,
+            prompt_style=args.prompt_style,
             sft_adapter=args.sft_adapter,
             sft_model=args.sft_model,
             grpo_adapter=args.grpo_adapter,

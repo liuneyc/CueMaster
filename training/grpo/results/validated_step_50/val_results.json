@@ -1,0 +1,1028 @@
+{
+  "summary": {
+    "states": 113,
+    "legal_output_rate": 1,
+    "mean_simulated_return": 0.6348415958702064,
+    "tied_best_match_rate": 0.45132743362831856,
+    "mean_regret": 0.5881061533923304
+  },
+  "predictions": [
+    {
+      "state_id": "007555d20ebeed4eb004dc81",
+      "completion": "{\"candidate_id\":\"C021\"}",
+      "candidate_id": "C021",
+      "valid": true,
+      "reward": -0.4033333333333333,
+      "best": false,
+      "regret": 1.8524936666666665
+    },
+    {
+      "state_id": "050f6fc1a5a13b6a10a0126e",
+      "completion": "{\"candidate_id\":\"C011\"}",
+      "candidate_id": "C011",
+      "valid": true,
+      "reward": -0.6400000000000001,
+      "best": false,
+      "regret": 2.1524936666666665
+    },
+    {
+      "state_id": "08e798979437d1a918fe3e9d",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 1.4,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "0a959ac8edf9d1c3ab8bcc89",
+      "completion": "{\"candidate_id\":\"C022\"}",
+      "candidate_id": "C022",
+      "valid": true,
+      "reward": -1.0,
+      "best": false,
+      "regret": 2.1166666666666667
+    },
+    {
+      "state_id": "0db368dcdf6b63b073b97523",
+      "completion": "{\"candidate_id\":\"C011\"}",
+      "candidate_id": "C011",
+      "valid": true,
+      "reward": 0.29923333333333335,
+      "best": false,
+      "regret": 1.0469
+    },
+    {
+      "state_id": "10af1fbd2433d4588f2ee247",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": -0.03333333333333334,
+      "best": false,
+      "regret": 1.3794666666666668
+    },
+    {
+      "state_id": "125ac4696fcd64d0ba976418",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 1.4233266666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "17a195f1135119db327bd468",
+      "completion": "{\"candidate_id\":\"C023\"}",
+      "candidate_id": "C023",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "1cc8f00811fa3a3b024f1dfa",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 0.04666666666666666,
+      "best": false,
+      "regret": 1.2566666666666666
+    },
+    {
+      "state_id": "1ea480c42378e382faffaaca",
+      "completion": "{\"candidate_id\":\"C015\"}",
+      "candidate_id": "C015",
+      "valid": true,
+      "reward": 1.1433333333333333,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "24ca1cc72eeda1fc6d26d44d",
+      "completion": "{\"candidate_id\":\"C004\"}",
+      "candidate_id": "C004",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.2806666666666666
+    },
+    {
+      "state_id": "25fe5ca8e3168ef9fd0bd65c",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 0.14533333333333337,
+      "best": false,
+      "regret": 1.102
+    },
+    {
+      "state_id": "26670a99ad5fc48d06c0f66e",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.264,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "275d2bb8bf96e38743583b2a",
+      "completion": "{\"candidate_id\":\"C020\"}",
+      "candidate_id": "C020",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "2a90cd028e741823b2021d19",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.4733266666666665
+    },
+    {
+      "state_id": "2abc89f2d9f0e12affa3a9b8",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.264,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "2c1c70fd933293ac3d0732d7",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.2350666666666665
+    },
+    {
+      "state_id": "2fb6348dba7c1f93b17bad5d",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": 1.3033333333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "2fe4b215628341a22135fabc",
+      "completion": "{\"candidate_id\":\"C003\"}",
+      "candidate_id": "C003",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.3439999999999999
+    },
+    {
+      "state_id": "304d35b1bbe53a2ab76eaeba",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "32a36beb04b0e454490df6c5",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": false,
+      "regret": 0.07453333333333356
+    },
+    {
+      "state_id": "33a6e0636d691b8a8fbdc7dd",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "34431c3a4e327a964494debc",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": -1.0,
+      "best": false,
+      "regret": 2.5124936666666664
+    },
+    {
+      "state_id": "3525e9342b9a9f1eedb6ec4e",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.3533333333333333
+    },
+    {
+      "state_id": "3851c36fa3d4f92922ba586a",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 0.01666666666666667
+    },
+    {
+      "state_id": "3f3ec3f41fcf7e5bb1adcdda",
+      "completion": "{\"candidate_id\":\"C012\"}",
+      "candidate_id": "C012",
+      "valid": true,
+      "reward": -1.0,
+      "best": false,
+      "regret": 2.545827
+    },
+    {
+      "state_id": "40313671dc85ec133f73e608",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": 1.3033333333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "4063097094c3acbd1989d1db",
+      "completion": "{\"candidate_id\":\"C022\"}",
+      "candidate_id": "C022",
+      "valid": true,
+      "reward": 1.3461333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "4245742bed412791c061802a",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": -0.17666666666666667,
+      "best": false,
+      "regret": 1.344
+    },
+    {
+      "state_id": "437140464bc55a7b94ce2685",
+      "completion": "{\"candidate_id\":\"C005\"}",
+      "candidate_id": "C005",
+      "valid": true,
+      "reward": 1.4399933333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "46276187585cd49073c7f2eb",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "478d69074fc58de6104d8940",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 0.06533333333333335,
+      "best": false,
+      "regret": 1.2008
+    },
+    {
+      "state_id": "4feb4ce385f7d60e7fe2604a",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 1.0953333333333333,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "50642df28a1612ab3ef5abff",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "50772a1b09e4fcf8a77786f3",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": 1.3461333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "52c7bf4290c743d8e112b5e9",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": false,
+      "regret": 0.09666666666666668
+    },
+    {
+      "state_id": "58195be34c7087698597aab9",
+      "completion": "{\"candidate_id\":\"C003\"}",
+      "candidate_id": "C003",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "58695570db5ff0a4b4bb71d2",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.264,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "58f9e46bc3cd7c73a44c4f2a",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": false,
+      "regret": 0.09666666666666668
+    },
+    {
+      "state_id": "5b94341ffdbf9f89172dfb46",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": 1.0786666666666664,
+      "best": false,
+      "regret": 0.1874666666666669
+    },
+    {
+      "state_id": "6008dac74c542b66a9bef822",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": 1.4,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "66939fa1bc78cd0611557c26",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "6697ceaed0fb8c22e290f8fe",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": false,
+      "regret": 0.01666666666666683
+    },
+    {
+      "state_id": "69deb6994527b6d4bbe271d4",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 1.3461333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "6b5d28f10e106241a534342b",
+      "completion": "{\"candidate_id\":\"C019\"}",
+      "candidate_id": "C019",
+      "valid": true,
+      "reward": 1.4,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "6ccfa0a51eee8a604a13a24c",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": 0.04666666666666666,
+      "best": false,
+      "regret": 1.2566666666666666
+    },
+    {
+      "state_id": "6d8406531bbec63048b0a452",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": -0.17666666666666667,
+      "best": false,
+      "regret": 1.3833333333333333
+    },
+    {
+      "state_id": "6f7cb2ce8a49446ccccd9d32",
+      "completion": "{\"candidate_id\":\"C005\"}",
+      "candidate_id": "C005",
+      "valid": true,
+      "reward": 1.3033333333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "710854e2e2e1539046643ac1",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "72e890f33f22fcd565170bd3",
+      "completion": "{\"candidate_id\":\"C001\"}",
+      "candidate_id": "C001",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.3794666666666666
+    },
+    {
+      "state_id": "75a7f74b46483b9e9bd921eb",
+      "completion": "{\"candidate_id\":\"C001\"}",
+      "candidate_id": "C001",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.2566666666666666
+    },
+    {
+      "state_id": "7711799b6f22c96df1edd63d",
+      "completion": "{\"candidate_id\":\"C005\"}",
+      "candidate_id": "C005",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "7820b1c01b77a585b85445e6",
+      "completion": "{\"candidate_id\":\"C018\"}",
+      "candidate_id": "C018",
+      "valid": true,
+      "reward": -0.7766666666666667,
+      "best": false,
+      "regret": 2.08
+    },
+    {
+      "state_id": "78e0103f93a518b9e69b87a8",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.2661333333333333,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "7a6338d505b9325cd7fae66e",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "7d80de6562130d0f5cf86c5c",
+      "completion": "{\"candidate_id\":\"C003\"}",
+      "candidate_id": "C003",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 0.06333333333333335
+    },
+    {
+      "state_id": "8028a28dfa9fdf5fd37af9d4",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "842e167f3bcc370deeb79544",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": 1.3033333333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "85cdea2fa8c01b61a3f5bb58",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 1.4233266666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "85dac2c61aaaee1e880c78ed",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": -0.03333333333333334,
+      "best": false,
+      "regret": 1.0666666666666667
+    },
+    {
+      "state_id": "86151fc9e6ae405fbb2cfb66",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": -1.0,
+      "best": false,
+      "regret": 2.423326666666666
+    },
+    {
+      "state_id": "88429052ab6d2e46cf89626c",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 1.3599933333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "89632bf47d4373026ad7df43",
+      "completion": "{\"candidate_id\":\"C005\"}",
+      "candidate_id": "C005",
+      "valid": true,
+      "reward": -0.03333333333333334,
+      "best": false,
+      "regret": 1.2806666666666668
+    },
+    {
+      "state_id": "8b5645822f733cd9916450d7",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": 0.2825666666666667,
+      "best": false,
+      "regret": 1.2299269999999998
+    },
+    {
+      "state_id": "8cb49b34c33e5188e8cd8074",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.3533333333333333
+    },
+    {
+      "state_id": "8e7ecef8b9c49f9e28d158d0",
+      "completion": "{\"candidate_id\":\"C019\"}",
+      "candidate_id": "C019",
+      "valid": true,
+      "reward": -0.03333333333333334,
+      "best": false,
+      "regret": 1.3299933333333331
+    },
+    {
+      "state_id": "92cd2a61209997af6861529b",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": 1.3461333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "9554bf518b4c515dd2b8ee45",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": false,
+      "regret": 0.053200000000000136
+    },
+    {
+      "state_id": "96a3e25bb4431faf1e426a30",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": 1.4233266666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "974e522aecc026388d50ea1c",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": false,
+      "regret": 0.09666666666666668
+    },
+    {
+      "state_id": "990250591eacfeec8b94c86b",
+      "completion": "{\"candidate_id\":\"C002\"}",
+      "candidate_id": "C002",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.2806666666666666
+    },
+    {
+      "state_id": "9bdcdc7887f040e8c1945aa3",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": -0.17666666666666667,
+      "best": false,
+      "regret": 1.5061333333333333
+    },
+    {
+      "state_id": "9ebdcc4b7b95b26ec84f932a",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.264,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "9ed62aadecacb2ce8a603066",
+      "completion": "{\"candidate_id\":\"C012\"}",
+      "candidate_id": "C012",
+      "valid": true,
+      "reward": 1.3294666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "9edd4245d38bf1c3340ecdd2",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.4733266666666665
+    },
+    {
+      "state_id": "9f51d8318bece67ccf7009a4",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 1.5124936666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "9ffc1837946b86a58f170499",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 1.3033333333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "a1cd6481f040d3f48b67b864",
+      "completion": "{\"candidate_id\":\"C009\"}",
+      "candidate_id": "C009",
+      "valid": true,
+      "reward": 0.14533333333333337,
+      "best": false,
+      "regret": 1.102
+    },
+    {
+      "state_id": "a3e2c0b7e07d168cc70a3a6e",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": 1.4233266666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "a8826f4fd2535be6f4355e00",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.3466599999999997
+    },
+    {
+      "state_id": "aab8bfdb12961107de1903eb",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": false,
+      "regret": 0.01666666666666683
+    },
+    {
+      "state_id": "b3f6e7d2b5bf1f9eb2ed8b3a",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": 1.3766599999999998,
+      "best": false,
+      "regret": 0.06333333333333346
+    },
+    {
+      "state_id": "b5e340fd6999ecb0a27a43ac",
+      "completion": "{\"candidate_id\":\"C014\"}",
+      "candidate_id": "C014",
+      "valid": true,
+      "reward": 0.06533333333333335,
+      "best": false,
+      "regret": 1.314666666666667
+    },
+    {
+      "state_id": "b7ee4dee503248c5da5a47ed",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.3199999999999998
+    },
+    {
+      "state_id": "b99d0683d8c387f36c846a21",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 0.29923333333333335,
+      "best": false,
+      "regret": 1.0635666666666665
+    },
+    {
+      "state_id": "bd2cb472a13ac328ac659a9c",
+      "completion": "{\"candidate_id\":\"C019\"}",
+      "candidate_id": "C019",
+      "valid": true,
+      "reward": -0.8566666666666667,
+      "best": false,
+      "regret": 2.104
+    },
+    {
+      "state_id": "bd6a22084f9b8934e168e5ad",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": 0.2825666666666667,
+      "best": false,
+      "regret": 1.0469
+    },
+    {
+      "state_id": "c24c1015a0219a4ff339d4b3",
+      "completion": "{\"candidate_id\":\"C003\"}",
+      "candidate_id": "C003",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "c61af98e933c6463f51c8aa4",
+      "completion": "{\"candidate_id\":\"C006\"}",
+      "candidate_id": "C006",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "c6e1113a4acbd06cd4d52e4d",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": false,
+      "regret": 0.016666666666666607
+    },
+    {
+      "state_id": "c8c2bf5675dfaf88e8417f62",
+      "completion": "{\"candidate_id\":\"C012\"}",
+      "candidate_id": "C012",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.45
+    },
+    {
+      "state_id": "cbf56af0cd5c5ab8cef883e6",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": -0.03333333333333334,
+      "best": false,
+      "regret": 1.2806666666666668
+    },
+    {
+      "state_id": "cc8b5ab4db59c5ae6231896a",
+      "completion": "{\"candidate_id\":\"C004\"}",
+      "candidate_id": "C004",
+      "valid": true,
+      "reward": 1.184,
+      "best": false,
+      "regret": 0.06333333333333346
+    },
+    {
+      "state_id": "cdef55c91b6843cd19d9de6d",
+      "completion": "{\"candidate_id\":\"C010\"}",
+      "candidate_id": "C010",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": false,
+      "regret": 0.01666666666666683
+    },
+    {
+      "state_id": "d0060cc423210844b78da252",
+      "completion": "{\"candidate_id\":\"C008\"}",
+      "candidate_id": "C008",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 0.08000000000000002
+    },
+    {
+      "state_id": "d26a05cfebb83cd6cdfed7a4",
+      "completion": "{\"candidate_id\":\"C020\"}",
+      "candidate_id": "C020",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "d5fb82d8a95855ee8a55245a",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "d6988ac8e620f7513643fe0d",
+      "completion": "{\"candidate_id\":\"C004\"}",
+      "candidate_id": "C004",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.2566666666666666
+    },
+    {
+      "state_id": "dbbde63cbaeaf8dbab8b7f74",
+      "completion": "{\"candidate_id\":\"C007\"}",
+      "candidate_id": "C007",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "dbd3ff4cefeba5731bf279a0",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 0.1786666666666667
+    },
+    {
+      "state_id": "dca63b84d94b4ba53b7a0d45",
+      "completion": "{\"candidate_id\":\"C004\"}",
+      "candidate_id": "C004",
+      "valid": true,
+      "reward": -1.0,
+      "best": false,
+      "regret": 2.3800000000000003
+    },
+    {
+      "state_id": "e124de1f599e7bcd90c21b37",
+      "completion": "{\"candidate_id\":\"C011\"}",
+      "candidate_id": "C011",
+      "valid": true,
+      "reward": 1.2661333333333333,
+      "best": false,
+      "regret": 0.06333333333333324
+    },
+    {
+      "state_id": "e3bc1af72c1d358dca02cd04",
+      "completion": "{\"candidate_id\":\"C001\"}",
+      "candidate_id": "C001",
+      "valid": true,
+      "reward": -0.11333333333333336,
+      "best": false,
+      "regret": 1.3794666666666666
+    },
+    {
+      "state_id": "e4c23c3eb6ba3a69a0845469",
+      "completion": "{\"candidate_id\":\"C004\"}",
+      "candidate_id": "C004",
+      "valid": true,
+      "reward": 0.06533333333333335,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "e7f629ecb8d2b27c2c530983",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": 1.2066666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "e8b4a817fb2af09eb497c681",
+      "completion": "{\"candidate_id\":\"C013\"}",
+      "candidate_id": "C013",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": false,
+      "regret": 0.016666666666666607
+    },
+    {
+      "state_id": "ef65f25440e2826f0aff8767",
+      "completion": "{\"candidate_id\":\"C017\"}",
+      "candidate_id": "C017",
+      "valid": true,
+      "reward": 1.4233266666666664,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "efbc67c9eb832eda969b784b",
+      "completion": "{\"candidate_id\":\"C003\"}",
+      "candidate_id": "C003",
+      "valid": true,
+      "reward": 0.12866666666666668,
+      "best": false,
+      "regret": 1.1019999999999999
+    },
+    {
+      "state_id": "f2bbb8d7ba3f87b8876bc29d",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": 1.4399933333333332,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "f5d7bac7eef711d17bc0ef51",
+      "completion": "{\"candidate_id\":\"C016\"}",
+      "candidate_id": "C016",
+      "valid": true,
+      "reward": -0.05000000000000001,
+      "best": false,
+      "regret": 1.5958269999999999
+    },
+    {
+      "state_id": "f7ef0b1bf05cf0a4d40e011c",
+      "completion": "{\"candidate_id\":\"C022\"}",
+      "candidate_id": "C022",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "f9579472af920f1237e0bd0f",
+      "completion": "{\"candidate_id\":\"C012\"}",
+      "candidate_id": "C012",
+      "valid": true,
+      "reward": 1.2306666666666666,
+      "best": true,
+      "regret": 0.0
+    },
+    {
+      "state_id": "ff07a214066de1df973b2bba",
+      "completion": "{\"candidate_id\":\"C011\"}",
+      "candidate_id": "C011",
+      "valid": true,
+      "reward": 1.2473333333333334,
+      "best": true,
+      "regret": 0.0
+    }
+  ]
+}

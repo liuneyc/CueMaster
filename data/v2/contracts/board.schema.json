@@ -1,0 +1,54 @@
+{
+  "$defs": {
+    "Ball": {
+      "properties": {
+        "id": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Id",
+          "type": "integer"
+        },
+        "x": {
+          "maximum": 2.009775,
+          "minimum": -0.028575,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1.019175,
+          "minimum": -0.028575,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y"
+      ],
+      "title": "Ball",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "balls": {
+      "items": {
+        "$ref": "#/$defs/Ball"
+      },
+      "maxItems": 10,
+      "minItems": 2,
+      "title": "Balls",
+      "type": "array"
+    },
+    "practiceBreak": {
+      "default": false,
+      "title": "Practicebreak",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "balls"
+  ],
+  "title": "Board",
+  "type": "object"
+}

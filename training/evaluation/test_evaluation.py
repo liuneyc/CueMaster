@@ -240,6 +240,27 @@ class RealPhysicsEvaluationTests(unittest.TestCase):
                 self.assertEqual(s1["episodes"], s2["episodes"])
                 self.assertEqual(s1["clearance_rate"], s2["clearance_rate"])
 
+    def test_v2_test_set_and_prompt_alignment(self):
+        v2_test = Path("data/v2/sft/test.jsonl")
+        if not v2_test.exists():
+            self.skipTest("data/v2/sft/test.jsonl not present")
+        episodes = load_test_episodes(v2_test)
+        self.assertEqual(len(episodes), 38)
+        balls = episodes[0].balls
+        cands = generate_candidates(balls)
+        msgs = build_messages(balls, cands, prompt_style="v2")
+        grpo_tpl_path = Path("training/grpo/results/selected/grpo_adapter/prompt_template.json")
+        if grpo_tpl_path.exists():
+            tpl = json.loads(grpo_tpl_path.read_text(encoding="utf-8"))
+            self.assertEqual(msgs[0]["content"], tpl["system"])
+        payload = json.loads(msgs[1]["content"])
+        self.assertEqual(
+            set(payload.keys()),
+            {"schema", "rules", "objective", "table", "balls", "candidates"},
+        )
+        self.assertEqual(payload["schema"], "cuemaster-data-v2")
+        self.assertIn("candidate_id", payload["candidates"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
