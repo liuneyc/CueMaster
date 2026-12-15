@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PhotoLayer } from "./tableSurface";
 import type { PointerEvent } from "react";
 import { ballColors, sample } from "./model";
 import type { Ball, Playback, Point, Shot, Table } from "./model";
@@ -63,6 +64,7 @@ function paintBall(
   x: number,
   y: number,
   r: number,
+  showNumber = true,
 ) {
   c.save();
   c.shadowColor = "#041611b0";
@@ -95,7 +97,7 @@ function paintBall(
   g.addColorStop(1, "#00000068");
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
-  if (n) {
+  if (n && showNumber) {
     circle(c, x, y, r * 0.54);
     c.fillStyle = "#fcf5dd";
     c.fill();
@@ -107,6 +109,41 @@ function paintBall(
   }
   c.restore();
 }
+function photoMarker(
+  c: CanvasRenderingContext2D, x: number, y: number, r: number,
+  label: string, active: boolean, showNumber: boolean, pixel: number,
+) {
+  c.save();
+  const color = active ? "#74ffed" : label ? "#ffffff" : "#ffd044";
+  if (!label) c.setLineDash([5, 3]);
+  circle(c, x, y, r + (active ? 3 : 1));
+  c.lineWidth = 4 * Math.min(pixel, 1.5);
+  c.strokeStyle = "#06271fbb";
+  c.stroke();
+  c.lineWidth = (active ? 2.6 : 1.6) * Math.min(pixel, 1.5);
+  c.strokeStyle = color;
+  c.stroke();
+  c.setLineDash([]);
+  if (active) {
+    path(c, [[x-4,y],[x+4,y]], color, 1.5);
+    path(c, [[x,y-4],[x,y+4]], color, 1.5);
+  }
+  if (showNumber) {
+    const scale = Math.min(1.9, Math.max(1, pixel));
+    const offset = r + 11 * scale;
+    const top = y - offset < Y ? y + offset : y - offset;
+    circle(c, x, top, 8 * scale);
+    c.fillStyle = "#092e28";
+    c.fill();
+    c.fillStyle = color;
+    c.font = "bold " + 11 * scale + "px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(label === "0" ? "白" : label || "?", x, top + 0.5);
+  }
+  c.restore();
+}
+
 function tag(c: CanvasRenderingContext2D, x: number, y: number, text: string) {
   c.font = "500 12px sans-serif";
   const w = c.measureText(text).width + 14;
@@ -284,6 +321,9 @@ type Props = {
   onPlaceCue?: (point: Point) => void;
   time?: number | null;
   headString?: boolean;
+  photo?: PhotoLayer;
+  reviewLabels?: string[];
+  showNumbers?: boolean;
   onMove?: (balls: Ball[], movedId: number) => void;
 };
 export function TableView({
@@ -296,13 +336,18 @@ export function TableView({
   onPlaceCue,
   time = null,
   headString = false,
+  photo,
+  reviewLabels,
+  showNumbers = true,
   onMove,
 }: Props) {
+  const [moving, setMoving] = useState<number | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     background = useRef<{
       image: HTMLCanvasElement;
       table: Table;
       cssWidth: number;
+      photo?: PhotoLayer;
     } | null>(null),
     gesture = useRef<
       | { pointerId: number; kind: "aim" }
@@ -326,6 +371,7 @@ export function TableView({
       if (
         !background.current ||
         background.current.table !== table ||
+        background.current.photo !== photo ||
         background.current.cssWidth !== cssWidth ||
         background.current.image.width !== w ||
         background.current.image.height !== h
@@ -335,8 +381,8 @@ export function TableView({
         bg.height = h;
         const c = bg.getContext("2d")!;
         c.scale(w / W, h / H);
-        tableSurface(c, table, W / cssWidth);
-        background.current = { image: bg, table, cssWidth };
+        tableSurface(c, table, W / cssWidth, photo);
+        background.current = { image: bg, table, cssWidth, photo };
       }
       const c = el.getContext("2d")!;
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -372,7 +418,13 @@ export function TableView({
             : [b.x, b.y];
         if (xy) {
           const [x, y] = toCanvas(table, xy[0], xy[1]);
-          paintBall(c, b.id, x, y, (table.radius / table.length) * feltW);
+          const r = (table.radius / table.length) * feltW;
+          const label = reviewLabels?.[b.id] ?? String(b.id);
+          if (photo || !label) {
+            photoMarker(c, x, y, r, label, moving === b.id, showNumbers, W / cssWidth);
+          } else {
+            paintBall(c, Number(label), x, y, r, showNumbers);
+          }
         }
       }
     }
@@ -380,7 +432,7 @@ export function TableView({
     const resize = new ResizeObserver(draw);
     resize.observe(el);
     return () => resize.disconnect();
-  }, [table, balls, shot, playback, aimAngle, time, headString]);
+  }, [table, balls, shot, playback, aimAngle, time, headString, photo, reviewLabels, showNumbers, moving]);
   function point(e: PointerEvent<HTMLCanvasElement>): Point {
     const box = e.currentTarget.getBoundingClientRect();
     return [
@@ -418,6 +470,7 @@ export function TableView({
           ? Math.max(touchRadius, table.radius * 1.55)
           : table.radius * 1.55;
       if (!b || distance(b) > hitRadius) return;
+      setMoving(b.id);
       gesture.current = {
         kind: "place",
         pointerId: e.pointerId,
@@ -462,6 +515,7 @@ export function TableView({
     const drag = gesture.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     gesture.current = null;
+    setMoving(null);
   }
   return (
     <canvas

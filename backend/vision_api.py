@@ -57,7 +57,8 @@ class VisionPoint(BaseModel):
 
 class VisionRequest(BaseModel):
     image: str = Field(min_length=32, max_length=MAX_ENCODED_CHARS)
-    corners: list[VisionPoint] = Field(min_length=4, max_length=4)
+    corners: list[VisionPoint] | None = Field(default=None, min_length=4, max_length=4)
+    rotation: int | None = Field(default=None, ge=0, le=3, strict=True)
 
 
 class RequestBodyTooLarge(Exception):
@@ -197,7 +198,8 @@ def inspect_image_dimensions(image_bytes: bytes) -> tuple[int, int]:
         raise VisionInputError(f"照片像素不能超过 {MAX_IMAGE_PIXELS:,}") from exc
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise VisionInputError("无法读取照片，请重新选择有效图片") from exc
-    if image_format not in {"PNG", "JPEG", "WEBP"}:
+    # Phone JPEGs may include an MPF gain map. OpenCV decodes the primary frame.
+    if image_format not in {"PNG", "JPEG", "MPO", "WEBP"}:
         raise VisionInputError("照片须为 PNG、JPEG 或 WebP 格式")
     if width <= 0 or height <= 0:
         raise VisionInputError("照片尺寸无效")
@@ -431,6 +433,29 @@ def get_vision_recognizer() -> VisionRecognizer:
         raise HTTPException(503, str(exc)) from exc
 
 
+def recognize_v3(request: VisionRequest):
+    from .photo_worker import worker
+    try:
+        result = worker.request(ROOT, request.model_dump())
+    except (OSError, TimeoutError, ValueError) as error:
+        raise VisionUnavailable("视觉模型加载失败，请检查本地训练环境和权重。") from error
+    if result.get('invalid'):
+        raise VisionInputError(result['invalid'])
+    if result.get('failed'):
+        raise VisionUnavailable("图像识别失败，请重试。")
+    result['balls'] = []
+    if result['corners']:
+        for item in result['detections']:
+            if not item['pending']:
+                result['balls'].append(dict(
+                    id=0 if item['label']=='cue' else int(item['label']),
+                    x=item['xNorm']*LENGTH, y=(1-item['yNorm'])*WIDTH,
+                ))
+    else:
+        result['detections'] = []
+    return result
+
+
 def recognize_photo(
     request: VisionRequest,
     recognizer: VisionRecognizer | None = None,
@@ -452,7 +477,16 @@ def recognize_photo(
         raise HTTPException(429, "识别服务正忙，请稍后重试", headers={"Retry-After": "1"})
     try:
         if recognizer is None:
+            from .photo_worker import model_folder
+            ready = model_folder(ROOT) / 'ready.json'
+            legacy = os.getenv('CUEMASTER_VISION_CLASSIFIER') or os.getenv('CUEMASTER_VISION_DETECTOR')
+            if ready.is_file() and not legacy:
+                return recognize_v3(request)
+            if request.corners is None:
+                raise VisionUnavailable('自动标定模型暂不可用，请手动标定四角。')
             recognizer = get_vision_recognizer()
+        if request.corners is None:
+            raise VisionInputError('当前模型需要手动标定四角。')
         recognition = recognizer.recognize(image_bytes, request.corners)
     except HTTPException:
         raise

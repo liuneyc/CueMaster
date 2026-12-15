@@ -298,11 +298,27 @@ function sights(c: Context) {
     for (const x of [24, W - 24]) mark(x, Y + (feltH * i) / 4, 3.6, 2.5);
 }
 
-export function tableSurface(c: Context, t: Table, pixel: number) {
+export type PhotoLayer = {
+  image: HTMLImageElement;
+  opacity: number;
+  turns: number;
+};
+
+export function tableSurface(c: Context, t: Table, pixel: number, photo?: PhotoLayer) {
   c.save();
   c.lineJoin = "round";
   frame(c, pixel);
   cloth(c, t);
+  if (photo) {
+    // Rotate in unit-square coordinates, matching rotatePosition even on a 2:1 table.
+    c.save();
+    c.globalAlpha = photo.opacity;
+    c.translate(X + feltW / 2, Y + feltH / 2);
+    c.scale(feltW, feltH);
+    c.rotate(-photo.turns * Math.PI / 2);
+    c.drawImage(photo.image, -0.5, -0.5, 1, 1);
+    c.restore();
+  }
   for (const id of Object.keys(t.pockets)) pocket(c, t, id, pixel);
   for (const rail of t.cushions) cushion(c, t, rail, pixel);
   sights(c);

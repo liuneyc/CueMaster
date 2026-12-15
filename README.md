@@ -2,7 +2,7 @@
 
 同样把 8 号送进上方中袋，母球停在哪里，才容易接上 9 号？CueMaster 是一个深度学习与人工智能课程项目。学生可以在网页上比较两种打法，照着教练的参数出杆，再只改力度或击点，观察下一杆发生什么变化。
 
-当前 Demo 由几何搜索选择候选打法，Pooltool 逐杆仿真，网页根据试打结果解释进攻与防守。课程后续计划在同一批候选打法上比较 Qwen、SFT 和 GRPO。核心仿真只需 CPU，无需模型权重、GPU 或 API 密钥。实物照片识别需要另装视觉依赖并放置分类器权重。
+当前 Demo 由几何搜索选择候选打法，Pooltool 逐杆仿真，网页根据试打结果解释进攻与防守。课程后续计划在同一批候选打法上比较 Qwen、SFT 和 GRPO。核心仿真只需 CPU，无需模型权重、GPU 或 API 密钥。仓库随附 V3 的三个正式权重，安装独立的视觉依赖后即可离线识别实拍球桌。
 
 ![8 号接 9 号残局。教练选择高杆将 8 号送进上方中袋，球桌标出母球停点和下一杆打 9 号的路线](docs/images/position.webp)
 
@@ -51,7 +51,7 @@ uv pip install --python .venv\Scripts\python.exe --find-links https://archive.pa
 
 Pooltool 0.5.0 在 Linux 和 Windows 上指定 `panda3d==1.11.0.dev3702`，上面两条安装命令会到 Panda3D 官方归档查找对应的二进制包。macOS 使用 Pooltool 指定的 1.10 系列。[Pooltool 安装说明](https://pooltool.readthedocs.io/en/latest/getting_started/install.html) · [Panda3D 软件包归档](https://archive.panda3d.org/simple/panda3d/)
 
-M 系列 Mac 已从空环境完成安装、启动和浏览器验收。Linux x86_64 和 Windows x64 已核对 Python 依赖及对应平台的安装包，仍待整机实测。使用 Intel Mac 或 ARM Linux 的同学也可直接用浏览器连接课堂演示机。
+M 系列 Mac 已从空环境完成安装、启动和浏览器验收。Windows x64 已完成本地部署和演示。Linux x86_64 已核对依赖，仍待整机实测。使用 Intel Mac 或 ARM Linux 的同学也可直接用浏览器连接课堂演示机。
 
 ### 3. 构建网页并启动
 
@@ -68,7 +68,7 @@ npm run build
 npm start
 ```
 
-Windows 在 PowerShell 中直接启动同一个服务。
+Windows 构建后可双击「启动CueMaster.bat」，自动打开浏览器并优先使用端口 8000，必要时改用 8001。双击「停止CueMaster.bat」停止由该脚本启动的服务。也可以在 PowerShell 中手动启动，用 Ctrl+C 停止。
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
@@ -96,29 +96,11 @@ AI 选杆先用 Pooltool 试打，最多把 6 杆已验证的攻球或防守交�
 
 ## 实物照片识别
 
-照片识别是可选模块。网页中的「摆球设置 → 图像识别」支持上传俯拍照片、按左上 → 右上 → 右下 → 左下顺序标定台面四角，并把识别出的母球和 1—9 号球导入摆球草稿。母球或 9 号球漏检时，界面会提示并保留对应的草稿位置。原位置与识别球重叠时，系统会将缺失的球临时放到空位。
+完成主程序部署后，按 [V3 安装与使用说明](vision/V3.md) 创建独立的 `vision/.venv` 环境。三个模型及 [SHA-256 清单](vision/models/v3/ready.json) 随 Git 提供，首次识别时校验并加载。无需下载训练照片或重新训练。
 
-### 1. 安装视觉依赖
+在「摆球设置 → 图像识别」上传整桌照片。检查台呢内沿的四角，拖动实拍底图上的圆环调整球位，确认黄色待核对项并修改球号。选择「确认导入草稿」后可继续增删和移动球，最后点「应用球形」。若母球或 9 号漏检，请检查草稿自动保留的位置。
 
-先完成「首次部署」中的基础环境，再在仓库根目录执行：
-
-```bash
-uv pip install --python .venv/bin/python -r requirements-vision.txt
-```
-
-Windows 将解释器路径改为 `.venv\Scripts\python.exe`。该依赖组会安装仓库内的 `vision/` 包、OpenCV、PyTorch、TorchVision、Ultralytics 和评估工具；不使用照片识别时无需安装。如果安装过程开始从源码编译 OpenCV，可加上 `--only-binary opencv-python`，让 uv 选择兼容的预编译包。
-
-### 2. 放置权重
-
-从小组的实物球形 CNN 交付 ZIP 中提取 `CueMaster/vision/artifacts/classifier/classifier_best.pt`，放到本仓库的 `vision/artifacts/classifier/classifier_best.pt`。可对照模型卡中的 SHA-256 校验文件。该权重保存在本机的 Git 忽略目录。 [real-v2 模型卡](vision/MODEL_CARD.md)
-
-按首次部署的方式启动服务。第一次识别请求会从仓库根目录解析默认权重路径，加载并缓存模型。使用其他分类器时，在启动服务的环境中将 `CUEMASTER_VISION_CLASSIFIER` 设为相应文件路径。默认使用 Hough 圆检测，有 YOLO 权重时可设置 `CUEMASTER_VISION_DETECTOR`。`CUEMASTER_VISION_CONFIG` 默认指向 `vision/configs/default.yaml`。缺少依赖、权重或配置时，网页会显示具体提示。
-
-### 3. 使用与训练
-
-上传照片后应点击台呢可打区域的内沿，不要点击木质外框或袋口中心。单张照片上限为 12 MB、8192 像素边长和 3200 万像素；服务一次只执行一个识别任务，繁忙时会提示稍后重试。识别坐标先以左下角为原点归一化，再由后端转换为 CueMaster 的米制屏幕坐标。导入后仍可在虚拟球桌上拖动修正，确认无误再点「应用球形」。
-
-完整的合成数据生成、CNN/YOLO 训练、单图推理、Gradio 独立演示、真实照片标注规范和独立测试集评估都位于 [`vision/`](vision/README.md)。
+旧版手动标定、Gradio 和评估工具见 [视觉模块说明](vision/README.md)。使用 V3 时请清除旧版的 `CUEMASTER_VISION_CLASSIFIER` 和 `CUEMASTER_VISION_DETECTOR` 环境变量。
 
 ## 课堂局域网
 
@@ -212,7 +194,7 @@ React、TypeScript 和 Canvas 负责编辑、瞄准与回放。FastAPI 接收球
 | `POST /api/coach/shot` | `balls`、可选 `strategy` | 复核后的打法、来源和对话上下文 ID |
 | `POST /api/coach/chat` | `contextId`、可选 `message`、`history` 或单参数 `change` | 讲解或追问回复，以及可选的对比试打和回放 |
 | `/api/settings/llm`、`POST /api/settings/llm/test` | 演示机本机读取、保存、清除配置，或测试表单中的 `baseUrl`、`model` 和可选 `apiKey` | 配置状态或连接测试结果 |
-| `POST /api/vision/recognize` | PNG、JPEG 或 WebP 照片的 Base64 data URL `image`，以及按左上、右上、右下、左下排列的图像像素坐标 `corners` | 可导入球位 `balls`、识别置信度、警告及耗时。缺少模型配置时返回 `503`。 |
+| `POST /api/vision/recognize` | PNG、JPEG 或 WebP 照片的 Base64 data URL `image`，可选的顺时针四角坐标 `corners` 和方向 `rotation` | 四角、可选底图 `rectifiedImage`、待复核检测结果、可导入球位 `balls`、警告及耗时。缺少模型配置时返回 `503`。 |
 
 例如，只剩 9 号时，下面这一杆从右下往左上打。角度以向右为 0°，顺时针递增，范围为 `[0, 360)`。击点向右、向上为正，距球心最多 0.75 个球半径。在服务运行期间，另开一个终端执行示例，即可同时验证物理仿真和胜负判定。
 

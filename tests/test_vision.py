@@ -18,6 +18,39 @@ SMALL_PNG = base64.b64decode(
 )
 
 
+class PublishedModelTests(unittest.TestCase):
+    def test_bundle_and_local_override(self):
+        from backend.photo_worker import model_folder, verify_weights
+
+        bundle = Path(__file__).resolve().parents[1] / "vision/models/v3"
+        self.assertEqual(verify_weights(bundle), "dense")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.assertEqual(model_folder(root), root / "vision/models/v3")
+            local = root / "vision/artifacts/v3"
+            local.mkdir(parents=True)
+            (local / "ready.json").write_text("{}")
+            self.assertEqual(model_folder(root), local)
+            with self.assertRaises(ValueError):
+                verify_weights(local)
+
+    def test_corrupt_weight_stops_worker_startup(self):
+        from backend.photo_worker import Worker, model_folder
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = model_folder(root)
+            names = ["pose-all/weights/best.pt", "dense-all/weights/best.pt", "class-all/best.pt"]
+            for name in names:
+                (folder / name).parent.mkdir(parents=True)
+                (folder / name).write_bytes(b"corrupt")
+            (folder / "ready.json").write_text(json.dumps({
+                "detector": "dense", "sha256": dict.fromkeys(names, "0" * 64),
+            }))
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                Worker().request(root, {})
+
+
 def _png_header(width: int, height: int) -> bytes:
     def chunk(kind: bytes, data: bytes) -> bytes:
         payload = kind + data
@@ -83,6 +116,46 @@ def _post_asgi(body: bytes, *, content_length: int | None = None):
 
 
 class VisionApiTests(unittest.TestCase):
+    def test_phone_jpeg_with_mpf_auxiliary_frame(self):
+        from PIL import Image
+        from backend.vision_api import inspect_image_dimensions
+
+        output = io.BytesIO()
+        Image.new("RGB", (160, 120)).save(
+            output, format="MPO", save_all=True,
+            append_images=[Image.new("RGB", (40, 30))],
+        )
+        self.assertEqual(inspect_image_dimensions(output.getvalue()), (160, 120))
+
+    def test_auto_corners_keep_uncertain_balls_for_review(self):
+        from backend.vision_api import LENGTH, WIDTH, VisionRequest, recognize_v3
+
+        request = VisionRequest(image="x" * 40)
+        self.assertIsNone(request.corners)
+        prediction = {
+            "corners": [{"x": 5, "y": 10}] * 4,
+            "rectifiedImage": "data:image/jpeg;base64,Zm9v",
+            "detections": [
+                dict(label="cue", pending=False, xNorm=.2, yNorm=.75),
+                dict(label="unknown", pending=True, xNorm=.1, yNorm=.5),
+            ],
+        }
+        with patch("backend.photo_worker.worker.request", return_value=prediction):
+            result = recognize_v3(request)
+        self.assertEqual(len(result["detections"]), 2)
+        self.assertEqual(result["rectifiedImage"], "data:image/jpeg;base64,Zm9v")
+        self.assertEqual(result["balls"], [dict(id=0, x=.2 * LENGTH, y=.25 * WIDTH)])
+
+    def test_partial_table_requires_manual_calibration(self):
+        from backend.vision_api import VisionRequest, recognize_v3
+
+        prediction = dict(corners=[], detections=[dict(label="cue")], warnings=["请重新拍摄"])
+        with patch("backend.photo_worker.worker.request", return_value=prediction):
+            result = recognize_v3(VisionRequest(image="x" * 40))
+        self.assertEqual(result["balls"], [])
+        self.assertEqual(result["detections"], [])
+        self.assertTrue(result["warnings"])
+
     def test_actual_route_validates_payload_before_loading_models(self):
         from backend.vision_api import load_vision_recognizer
 

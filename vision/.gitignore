@@ -13,6 +13,9 @@ data/evaluation/
 artifacts/*
 !artifacts/.gitkeep
 *.pt
+!/models/v3/pose-all/weights/best.pt
+!/models/v3/dense-all/weights/best.pt
+!/models/v3/class-all/best.pt
 *.pth
 *.onnx
 

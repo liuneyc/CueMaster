@@ -1,11 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BallMark } from "./BallMark";
 import { Icon } from "./Icons";
 import { TableView } from "./TableView";
 import { VisionImport } from "./VisionImport";
 import type { Ball, PresetId, Setup, Table } from "./model";
-import { mergeRecognizedBalls } from "./vision";
-import type { VisionResponse } from "./vision";
+import { confirmedBalls, initialReview, mergeRecognizedBalls, moveReviewBall, reviewBalls } from "./vision";
+import type { PhotoReview, VisionResponse } from "./vision";
+
+type ImportedPhoto = { src?: string; turns: number; original: Ball[] };
+
+function useTablePhoto(src: string | undefined, turns: number, opacity: number) {
+  const [loaded, setLoaded] = useState<{src: string; image?: HTMLImageElement}>();
+  useEffect(() => {
+    setLoaded(undefined);
+    if (!src) return;
+    const image = new Image();
+    image.onload = () => setLoaded({src, image});
+    image.onerror = () => setLoaded({src});
+    image.src = src;
+    return () => { image.onload = image.onerror = null; };
+  }, [src]);
+  const image = loaded?.src === src ? loaded?.image : undefined;
+  const layer = useMemo(() => image && opacity > 0
+    ? {image, turns, opacity: opacity / 100} : undefined, [image, turns, opacity]);
+  return {layer, failed: !!src && loaded?.src === src && !image};
+}
 
 // Grid points are more than four ball radii apart. With at most nine other
 // balls, there is always room for the missing ball on this six-pocket table.
@@ -37,6 +56,19 @@ export function SetupDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [visionOpen, setVisionOpen] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const [review, setReview] = useState<PhotoReview | null>(null);
+  const [imported, setImported] = useState<ImportedPhoto | null>(null);
+  const [visible, setVisible] = useState(true);
+  const [opacity, setOpacity] = useState(75);
+  const [showNumbers, setShowNumbers] = useState(true);
+  const sourceImage = visionOpen ? review?.result.rectifiedImage : imported?.src;
+  const turns = review?.turns ?? imported?.turns ?? 0;
+  const hasPhoto = visionOpen ? !!review : !!imported;
+  const {layer, failed} = useTablePhoto(sourceImage, turns, visible ? opacity : 0);
+  useEffect(() => {
+    if (hasPhoto) stage.current?.scrollIntoView({block: "nearest"});
+  }, [review?.result, hasPhoto]);
   const [visionMessage, setVisionMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<Setup>(() => {
     let balls = current.balls.map((b) => ({ ...b }));
@@ -51,6 +83,9 @@ export function SetupDialog({
     return () => el.close();
   }, []);
   function preset(id: PresetId) {
+    setVisionOpen(false);
+    setReview(null);
+    setImported(null);
     setVisionMessage(null);
     setDraft({
       source: id,
@@ -67,6 +102,11 @@ export function SetupDialog({
     }));
   }
   function move(balls: Ball[], movedId: number) {
+    if (review) {
+      const moved = balls.find(b => b.id === movedId);
+      if (moved) setReview(moveReviewBall(review, moved, table));
+      return;
+    }
     setVisionMessage(null);
     setDraft((previous) => {
       const keepRack = previous.source === "break" && movedId === 0;
@@ -75,6 +115,11 @@ export function SetupDialog({
   }
   function importRecognition(result: VisionResponse) {
     const merged = mergeRecognizedBalls(draft.balls, result.balls, table);
+    if (review) {
+      const original = confirmedBalls({...review, positions: initialReview(result).positions}, table);
+      setImported({src: result.rectifiedImage, turns: review.turns, original});
+    } else setImported(null);
+    setReview(null);
     setDraft({ source: "custom", balls: merged.balls });
     const summary = `已从照片导入 ${result.balls.length} 颗可辨认球（${Math.round(result.elapsedMs)} ms）。`;
     const ballNames = (ids: number[]) =>
@@ -96,6 +141,15 @@ export function SetupDialog({
     setVisionMessage(summary + preservedText + relocatedText + warningText);
     setVisionOpen(false);
   }
+  function resetPositions() {
+    if (review) {
+      setReview({...review, positions: initialReview(review.result).positions});
+    } else if (imported) {
+      setDraft({...draft, balls: draft.balls.map(b => imported.original.find(o => o.id === b.id) ?? b)});
+      setVisionMessage("已恢复识别球的位置，手动添加的球保持原位。");
+    }
+  }
+  const shownBalls = review ? reviewBalls(review, table) : draft.balls;
   const cue = draft.balls.find((b) => b.id === 0)!;
   const source =
     draft.source === "break" && cue.x > table.length / 4
@@ -103,8 +157,8 @@ export function SetupDialog({
       : draft.source;
   const restored =
     current.balls.filter((b) => b.id === 0 || b.id === 9).length < 2;
-  const ballsOverlap = draft.balls.some((ball, index) =>
-    draft.balls.slice(0, index).some((other) =>
+  const ballsOverlap = shownBalls.some((ball, index) =>
+    shownBalls.slice(0, index).some((other) =>
       Math.hypot(ball.x - other.x, ball.y - other.y) < 2 * table.radius - 1e-6,
     ),
   );
@@ -145,7 +199,7 @@ export function SetupDialog({
             <button
               type="button"
               key={id}
-              aria-pressed={source === id}
+              aria-pressed={!visionOpen && source === id}
               onClick={() => preset(id)}
             >
               {table.presets[id].name}
@@ -155,28 +209,43 @@ export function SetupDialog({
             type="button"
             className="recognition"
             aria-pressed={visionOpen}
-            onClick={() => setVisionOpen((open) => !open)}
+            onClick={() => {setReview(null); setVisionOpen(open => !open);}}
           >
             图像识别
           </button>
         </div>
-        {visionOpen && <VisionImport onRecognized={importRecognition} />}
-        <div className="setup-stage">
+        {visionOpen && <VisionImport table={table} review={review} onReview={setReview} onRecognized={importRecognition} />}
+        <div className="setup-stage" ref={stage}>
+          {hasPhoto && <div className="photo-controls" role="group" aria-label="实拍底图设置">
+            {sourceImage && !failed ? <>
+              <label><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)}/>显示实拍底图</label>
+              <label className="photo-opacity">底图透明度
+                <input type="range" min="0" max="100" step="1" value={opacity} disabled={!visible}
+                  aria-label="底图透明度" onChange={e => setOpacity(Number(e.target.value))}/>
+                <span>{opacity}%</span>
+              </label>
+            </> : <span>实拍底图不可用，可继续调球。</span>}
+            <label><input type="checkbox" checked={showNumbers} onChange={e => setShowNumbers(e.target.checked)}/>显示球号</label>
+            <button type="button" onClick={resetPositions}>重置球位</button>
+          </div>}
           <TableView
             table={table}
-            balls={draft.balls}
-            onMove={move}
-            headString={draft.source === "break"}
+            balls={shownBalls}
+            onMove={visionOpen && !review ? undefined : move}
+            headString={!review && draft.source === "break"}
+            photo={layer}
+            reviewLabels={review?.labels}
+            showNumbers={!hasPhoto || showNumbers}
           />
         </div>
         <p className="setup-hint" role="status">
           {ballsOverlap
             ? "球位重叠，请拖开后再应用球形。"
-            : visionMessage ?? manualHint}
+            : review ? "拖动标记对齐照片中的球心。核对上方球号后确认导入草稿。" : visionMessage ?? manualHint}
         </p>
         <div className="setup-count">
-          <h3>场上目标球</h3>
-          <span>{draft.balls.length - 1} / 9 颗</span>
+          <h3>{review ? "预览球数" : "场上目标球"}</h3>
+          <span>{review ? shownBalls.length : (draft.balls.length - 1) + " / 9"} 颗</span>
         </div>
         <div className="editor-balls" role="group" aria-label="选择目标球">
           {Array.from({ length: 9 }, (_, i) => i + 1).map((id) => (
@@ -184,8 +253,8 @@ export function SetupDialog({
               key={id}
               type="button"
               aria-label={id + " 号球"}
-              aria-pressed={draft.balls.some((b) => b.id === id)}
-              disabled={id === 9}
+              aria-pressed={review ? review.labels.includes(String(id)) : draft.balls.some((b) => b.id === id)}
+              disabled={visionOpen || id === 9}
               title={id === 9 ? "9 号球固定保留" : undefined}
               onClick={() => toggle(id)}
             >
@@ -200,7 +269,8 @@ export function SetupDialog({
         </button>
         <button
           className="primary"
-          disabled={ballsOverlap}
+          disabled={ballsOverlap || visionOpen}
+          title={visionOpen ? "请先确认导入草稿，或再次点击图像识别退出。" : undefined}
           onClick={() => onApply({ source, balls: draft.balls })}
         >
           <Icon name="check" size={16} />

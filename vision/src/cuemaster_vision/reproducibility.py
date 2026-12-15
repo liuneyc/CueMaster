@@ -77,7 +77,7 @@ def summarize_yolo_dataset(data_yaml: str | Path) -> dict[str, object]:
             for path in image_dir.glob("*")
             if path.is_file() and path.suffix.lower() in _IMAGE_SUFFIXES
         )
-        label_dir = Path(str(image_dir).replace("/images/", "/labels/"))
+        label_dir = Path(*(part if part != "images" else "labels" for part in image_dir.parts))
         instances = 0
         for image_path in image_paths:
             label_path = label_dir / f"{image_path.stem}.txt"

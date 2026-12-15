@@ -1,0 +1,8 @@
+{
+  "detector": "dense",
+  "sha256": {
+    "pose-all/weights/best.pt": "7a176ae4cf57bdb2e88ad846c2e2a05298071e709f13da5bb3e6c654534851ec",
+    "dense-all/weights/best.pt": "23515d3a9fe75e1aaad30d2e790aab8215936d3113f253bc764d399aefcd1353",
+    "class-all/best.pt": "22b23878e5060cc1a03ce1294319dce050bb246508c9cbaf94584025437b39d4"
+  }
+}
