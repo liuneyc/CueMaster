@@ -274,7 +274,6 @@ def test_connection(draft: SettingsInput):
             '这是接口连通性测试。仅返回 JSON 对象 {"ok":true}。',
             {"test": "connection"},
             256,
-            timeout=10,
         )
         if result.get("ok") is not True:
             raise ModelUnavailable("invalid_response")

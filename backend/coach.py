@@ -44,7 +44,7 @@ RAIL_REQUEST = re.compile(r"([左右上下])(?:手边|侧|边|方)?的?(?:先(?:
 CONTEXT_TTL = 30 * 60
 CONTEXT_LIMIT = 128
 COACH_REPLY_TOKEN_LIMIT = 12_800
-SHOT_SELECTION_TIMEOUT = 60
+MODEL_REQUEST_TIMEOUT = 60
 
 
 class ModelUnavailable(Exception):
@@ -104,7 +104,7 @@ class CoachModel:
 
     def complete(
         self, system: str, payload: dict, max_tokens: int, *,
-        timeout: float = 20, history: list[dict[str, str]] | None = None,
+        timeout: float = MODEL_REQUEST_TIMEOUT, history: list[dict[str, str]] | None = None,
     ) -> dict:
         messages = [{"role": "system", "content": system}]
         if history is None:
@@ -326,7 +326,7 @@ def select_action(model: CoachModel, layout: Layout, candidates: dict[str, dict]
             ],
         ),
         COACH_REPLY_TOKEN_LIMIT,
-        timeout=SHOT_SELECTION_TIMEOUT,
+        timeout=MODEL_REQUEST_TIMEOUT,
     )
     identifier = result.get("candidate_id")
     return candidates.get(identifier) if isinstance(identifier, str) else None

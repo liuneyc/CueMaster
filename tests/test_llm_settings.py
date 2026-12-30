@@ -128,6 +128,7 @@ class ModelSettingsTests(unittest.TestCase):
             status, result = request("POST", PATH + "/test", draft())
             self.assertEqual((status, result["status"]), (200, "ok"))
         probe = send.call_args.args[0]
+        self.assertEqual(send.call_args.kwargs["timeout"], 60)
         payload = json.loads(probe.data)
         self.assertEqual(json.loads(payload["messages"][1]["content"]), {"test": "connection"})
         self.assertEqual(probe.get_header("Authorization"), "Bearer " + FAKE_KEY)

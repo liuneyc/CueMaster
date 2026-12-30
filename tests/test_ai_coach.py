@@ -373,4 +373,4 @@ class AICoachTests(unittest.TestCase):
         sent = send.call_args.args[0]
         self.assertEqual(sent.get_header("Authorization"), "Bearer test-key")
         self.assertEqual(json.loads(sent.data)["model"], "qwen-test")
-        self.assertEqual(send.call_args.kwargs["timeout"], 20)
+        self.assertEqual(send.call_args.kwargs["timeout"], 60)
